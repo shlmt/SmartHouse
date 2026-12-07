@@ -600,7 +600,10 @@
 				if (action === 'Update') {
 					const deviceIndex = devices.findIndex((d) => d.id === deviceData.id)                    
 					if (deviceIndex !== -1) {
-						devices[deviceIndex] = { ...devices[deviceIndex], ...deviceData }
+						// server sends partial updates (e.g. scheduled tasks): ignore nulls, merge status
+						const prev = devices[deviceIndex]
+						const changes = Object.fromEntries(Object.entries(deviceData).filter(([, v]) => v !== null && v !== undefined))
+						devices[deviceIndex] = { ...prev, ...changes, status: { ...(prev.status || {}), ...(deviceData.status || {}) } }
 						closeStreamsOfOffCameras()
 						animateDeviceUpdate(deviceData.id)
 						renderDevices()
@@ -621,7 +624,7 @@
 			function handleBulkDeviceChange(deviceType, isOn, status, source) {
 				devices.forEach((device) => {
 					if (device.name === deviceType) {
-						device.isOn = isOn
+						if (isOn !== null && isOn !== undefined) device.isOn = isOn
 						if (status) device.status = { ...device.status, ...status }
 						animateDeviceUpdate(device.id)
 					}

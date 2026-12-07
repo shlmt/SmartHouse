@@ -6,12 +6,6 @@ import { observer } from "mobx-react"
 import { useEffect, useRef, useState } from "react"
 import cameraStore from "stores/camera"
 
-const pad = n => String(n).padStart(2, '0')
-const formatNow = d => {
-    const h = d.getHours() % 12 || 12
-    return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}   ${h}:${pad(d.getMinutes())}${d.getHours() < 12 ? 'AM' : 'PM'}`
-}
-
 // live date/time stamp shown over the video (like a CCTV overlay)
 // const TimeStamp = () => {
 //     const [now, setNow] = useState(new Date())
@@ -96,7 +90,7 @@ const CameraCard = ({ cameras, notifyChange }) => {
                 : status !== 'live' && { loading: true, text: 'Connecting to camera...' }
 
     return (
-        <Card sx={{ height: '100%' }}>
+        <Card sx={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
             {/* header: title | room tabs | menu */}
             <SoftBox display="flex" alignItems="center" flexWrap={{ xs: 'wrap', sm: 'nowrap' }} gap={2} pt={2} px={2}>
                 <SoftTypography variant="h6" fontWeight="medium" sx={{ flexGrow: { xs: 1, sm: 0 }, whiteSpace: 'nowrap' }}>
@@ -125,21 +119,25 @@ const CameraCard = ({ cameras, notifyChange }) => {
             </SoftBox>
 
             {/* video */}
-            <SoftBox p={2}>
+            {/* fills the card's height when the grid stretches it; 16:9 otherwise */}
+            <SoftBox p={2} flexGrow={1} display="flex" flexDirection="column">
                 <SoftBox
                     position="relative"
                     bgColor="dark"
                     variant="gradient"
                     borderRadius="lg"
                     overflow="hidden"
-                    sx={{ aspectRatio: '16 / 9' }}
+                    flexGrow={1}
+                    // stretched by the grid on desktop (fills the card, no taller than its row); 16:9 on mobile
+                    sx={{ aspectRatio: { xs: '16 / 9', lg: 'auto' }, minHeight: { lg: '10rem' } }}
                 >
                     <video
                         ref={videoRef}
                         autoPlay
                         muted
                         playsInline
-                        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', visibility: status === 'live' && watching ? 'visible' : 'hidden' }}
+                        // absolute: the video's intrinsic size must not drive the card's height
+                        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', visibility: status === 'live' && watching ? 'visible' : 'hidden' }}
                     />
 
                     {status === 'live' && watching && <>
@@ -149,14 +147,17 @@ const CameraCard = ({ cameras, notifyChange }) => {
 
                     {overlay &&
                         <SoftBox position="absolute" top={0} left={0} width="100%" height="100%"
-                            display="flex" flexDirection="column" alignItems="center" justifyContent="center" gap={1.5}
+                            display="flex" flexDirection="column" alignItems="center" justifyContent="center" gap={0.75}
                             color="white" textAlign="center" px={2}>
                             {overlay.loading
-                                ? <CircularProgress color="inherit" size={32} />
-                                : <Icon sx={{ fontSize: '3rem !important', opacity: .8 }}>{overlay.icon}</Icon>}
-                            <SoftTypography variant="button" fontWeight="medium" color="white">{overlay.text}</SoftTypography>
+                                ? <CircularProgress color="inherit" size={24} />
+                                : <Icon sx={{ fontSize: '1.75rem !important', opacity: .6 }}>{overlay.icon}</Icon>}
+                            <SoftTypography variant="caption" fontWeight="regular" color="white" opacity={0.75}
+                                textTransform="none" sx={{ '&::first-letter': { textTransform: 'uppercase' } }}>
+                                {overlay.text}
+                            </SoftTypography>
                             {overlay.action &&
-                                <SoftButton size="small" color="white" circular onClick={overlay.action.onClick}>
+                                <SoftButton size="small" variant="text" color="white" onClick={overlay.action.onClick} sx={{ opacity: .85 }}>
                                     {overlay.action.label}
                                 </SoftButton>}
                         </SoftBox>}

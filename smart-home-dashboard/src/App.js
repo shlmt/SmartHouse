@@ -62,7 +62,7 @@ const App = (props) => {
               <Route path="/login" element={<Navigate to="/dashboard"/>}/>
               <Route path="/register" element={<Navigate to="/dashboard"/>}/>
               <Route path="/dashboard" element={<Dashboard/>}/>
-              <Route path="/profile" element={<Profile user={user}/>}/>
+              <Route path="/profile" element={<Profile/>}/>
               <Route path="/profile/upgrade" element={<Upgrade/>}/>
               <Route path="/billing" element={isPro ? <Billing/> : <Navigate to="../profile/upgrade" />}/>
               <Route path="/schedule" element={isPro ? <ScheduleTasks/> : <Navigate to="../profile/upgrade" />}/>

@@ -309,7 +309,7 @@ namespace SmartHomeServer.Hubs
 
                 if (pair.house == Context.ConnectionId)
                 {
-                    foreach (var dashId in pair.dashboards)
+                    foreach (var dashId in pair.dashboards.ToList()) // copy: other disconnects may modify the list
                     {
                         await Clients.Client(dashId).SendAsync("HouseDisconnected", "house has disconnected.");
                     }

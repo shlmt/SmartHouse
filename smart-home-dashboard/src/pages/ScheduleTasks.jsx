@@ -1,151 +1,165 @@
-import React, { useEffect, useState } from "react"
-import { Container, Typography, List, ListItem, ListItemText, ListItemSecondaryAction, IconButton, Button, Dialog,
-  DialogTitle, DialogContent, DialogActions, TextField, Select, MenuItem, FormControl, InputLabel, Switch,
-  Grid,
-  CardContent,
-  Card} from "@mui/material"
-import { Delete, Edit } from "@mui/icons-material"
-import { inject, observer } from "mobx-react"
-import SoftButton from "components/SoftButton"
-import SoftBox from "components/SoftBox"
-import SoftTypography from "components/SoftTypography"
+import { Card, CardActionArea, Dialog, DialogActions, DialogContent, DialogTitle, Grid, Icon } from '@mui/material'
+import SoftBox from 'components/SoftBox'
+import SoftButton from 'components/SoftButton'
+import SoftTypography from 'components/SoftTypography'
+import MiniStatisticsCard from 'examples/Cards/StatisticsCards/MiniStatisticsCard'
+import { inject, observer } from 'mobx-react'
+import TaskDialog from 'my-components/schedule/TaskDialog'
+import TaskList from 'my-components/schedule/TaskList'
+import UpcomingTasks from 'my-components/schedule/UpcomingTasks'
+import WeekCalendar from 'my-components/schedule/WeekCalendar'
+import { relativeDay, sameDay, toTimeInput, upcoming } from 'my-components/schedule/scheduleUtils'
+import { useEffect, useState } from 'react'
 
-const ScheduledTasks = ({scheduledTasksStore}) => {
-  const [open, setOpen] = useState(false)
-  const [currentTask, setCurrentTask] = useState(null)
+// Same footprint as a MiniStatisticsCard, but it's the primary action.
+const NewTaskTile = ({ onClick }) => (
+	<Card sx={{ height: '100%' }}>
+		<CardActionArea onClick={onClick} sx={{ height: '100%' }}>
+			<SoftBox variant='gradient' bgColor='info' height='100%' p={2} display='flex' alignItems='center' justifyContent='space-between'>
+				<SoftBox lineHeight={1}>
+					<SoftTypography variant='caption' color='white' fontWeight='medium' opacity={0.85} noWrap display='block'>
+						Automate a device
+					</SoftTypography>
+					<SoftTypography variant='h5' color='white' fontWeight='bold'>
+						New task
+					</SoftTypography>
+				</SoftBox>
+				<SoftBox bgColor='white' color='info' width='3rem' height='3rem' borderRadius='md' shadow='md'
+					display='flex' justifyContent='center' alignItems='center'>
+					<Icon fontSize='small'>add</Icon>
+				</SoftBox>
+			</SoftBox>
+		</CardActionArea>
+	</Card>
+)
 
-  useEffect(() => {
-    scheduledTasksStore.fetchTasks()
-  }, [])
+const ScheduledTasks = ({ scheduledTasksStore: store, devicesStore }) => {
+	const [dialog, setDialog] = useState({ open: false, task: null, day: null })
+	const [toDelete, setToDelete] = useState(null)
 
-  const deleteTask = (id) =>{
-    alert('delete '+id)
-  }
+	useEffect(() => {
+		store.fetchTasks()
+	}, [store])
 
-  const handleOpen = (task = null) => {
-    setCurrentTask(task || { name: "", recurrence: "none", hour: "", isOn: true, deviceId: "", deviceType: "" })
-    setOpen(true)
-  }
+	const tasks = store.tasks
+	const actuators = devicesStore.controllables
+	const now = new Date()
+	const runs = upcoming(tasks, now)
+	const next = runs[0]
+	const todayLeft = runs.filter((x) => sameDay(x.at, now)).length
 
-  const handleClose = () => {
-    setOpen(false)
-    setCurrentTask(null)
-  }
+	const openNew = (day = null) => setDialog({ open: true, task: null, day })
+	const openEdit = (task) => setDialog({ open: true, task, day: null })
+	const close = () => setDialog((d) => ({ ...d, open: false }))
 
-  const handleChange = (e) => {
-    setCurrentTask({ ...currentTask, [e.target.name]: e.target.value })
-  }
+	const confirmDelete = async () => {
+		if (await store.deleteTask(toDelete.id)) {
+			setToDelete(null)
+			close()
+		}
+	}
 
-  const handleToggle = (e) => {
-    setCurrentTask({ ...currentTask, isOn: e.target.checked })
-  }
+	const stats = [
+		{ title: 'Scheduled', count: tasks.length, icon: 'event_note', color: 'info' },
+		{
+			title: 'Recurring',
+			count: tasks.filter((t) => t.recurrence !== 'None').length,
+			icon: 'repeat',
+			color: 'primary'
+		},
+		{ title: 'Left today', count: todayLeft, icon: 'today', color: 'success' },
+		{
+			title: 'Next run',
+			count: next ? `${relativeDay(next.at)} ${toTimeInput(next.at)}` : '—',
+			icon: 'alarm',
+			color: 'warning'
+		}
+	]
 
-  const handleSubmit = () => {
-    if (currentTask.id) {
-      scheduledTasksStore.updateTask(currentTask)
-    } else {
-      scheduledTasksStore.addTask(currentTask)
-    }
-    handleClose()
-  }
+	return (
+		<SoftBox py={3}>
+			{/* header */}
+			{/* <SoftBox display="flex" justifyContent="space-between" alignItems={{ xs: 'flex-start', sm: 'center' }}
+        flexDirection={{ xs: 'column', sm: 'row' }} gap={2} mb={3}>
+        <SoftBox lineHeight={1}>
+          <SoftTypography variant="h4" fontWeight="bold">Schedule</SoftTypography>
+          <SoftTypography variant="button"  color="text" fontWeight="regular">
+            Automate your devices — the server runs tasks on time in house time.
+          </SoftTypography>
+        </SoftBox>
+        <SoftButton variant="gradient" color="info" onClick={() => openNew()}>
+          <Icon sx={{ mr: 0.75 }}>add</Icon>new task
+        </SoftButton>
+      </SoftBox> */}
 
-  return (
-    <Container>
-      <SoftBox pb={2}>
-        {scheduledTasksStore?.tasks ?
-        <Grid container spacing={2}>
-            {scheduledTasksStore.tasks.map((task) => (
-            <Grid item xs={12} sm={6} md={4} key={task.id}>
-              <Card variant="outlined">
-                <CardContent>
-									<SoftTypography variant="h6">{task.name}</SoftTypography>
-									<SoftTypography color="textSecondary">
-									{`hour: ${task.hour}, recurrence type: ${task.recurrence}`}
-									</SoftTypography>
-									<IconButton aria-label="edit" onClick={() => handleOpen(task)}>
-										<Edit />
-									</IconButton>
-									<IconButton aria-label="delete" onClick={() => deleteTask(task.id)}>
-										<Delete />
-									</IconButton>
-                </CardContent>
-              </Card>
-            </Grid>
-            ))}
-        </Grid>
-      : <>not found</>}
-      </SoftBox>
+			<Grid container spacing={3}>
+				{/* "new task" is the first tile of a 5-column row with the stats */}
+				<Grid item xs={12}>
+					<Grid container spacing={3} columns={10}>
+						<Grid item xs={10} sm={5} xl={2}>
+							<NewTaskTile onClick={() => openNew()} />
+						</Grid>
+						{stats.map((s) => (
+							<Grid item xs={10} sm={5} xl={2} key={s.title}>
+								<MiniStatisticsCard
+									title={{ text: s.title, fontWeight: 'medium' }}
+									count={store.loaded ? s.count : '…'}
+									icon={{ color: s.color, component: s.icon }}
+								/>
+							</Grid>
+						))}
+					</Grid>
+				</Grid>
 
-      <SoftButton variant="gradient" color="info" onClick={() => handleOpen()}>
-        schedule new task
-      </SoftButton>
+				<Grid item xs={12} lg={8}>
+					<WeekCalendar tasks={tasks} actuators={actuators} onSelect={openEdit} onAdd={openNew} />
+				</Grid>
+				<Grid item xs={12} lg={4}>
+					<UpcomingTasks tasks={tasks} actuators={actuators} loading={store.loading} limit={6} onSelect={openEdit} />
+				</Grid>
 
-      <Dialog open={open} onClose={handleClose}>
-        <DialogTitle>{currentTask?.id ? "edit" : "add"}</DialogTitle>
-        <DialogContent>
-          <TextField label="name" name="name" fullWidth margin="dense" value={currentTask?.name || ""} onChange={handleChange} />
+				<Grid item xs={12}>
+					<TaskList
+						tasks={tasks}
+						actuators={actuators}
+						loading={store.loading}
+						onEdit={openEdit}
+						onDelete={setToDelete}
+						onAdd={openNew}
+					/>
+				</Grid>
+			</Grid>
 
-          <FormControl fullWidth margin="dense">
-            <InputLabel>recurrence type</InputLabel>
-            <Select name="recurrence" value={currentTask?.recurrence || "none"} onChange={handleChange}>
-              <MenuItem value="none">Once</MenuItem>
-              <MenuItem value="daily">Daily</MenuItem>
-              <MenuItem value="weekly">Weekly</MenuItem>
-            </Select>
-          </FormControl>
+			<TaskDialog
+				open={dialog.open}
+				task={dialog.task}
+				day={dialog.day}
+				onClose={close}
+				onSave={store.saveTask}
+				onDelete={setToDelete}
+				saving={store.saving}
+				actuators={actuators}
+				types={devicesStore.actuatorTypes}
+			/>
 
-          {currentTask?.recurrence === "weekly" && (
-          <FormControl fullWidth margin="dense">
-            <InputLabel>day of week</InputLabel>
-            <Select name="dayOfWeek" value={currentTask?.dayOfWeek || "none"} onChange={handleChange}>
-              <MenuItem value="sunday">Sunday</MenuItem>
-              <MenuItem value="monday">Monday</MenuItem>
-              <MenuItem value="tuesday">Tuesday</MenuItem>
-              <MenuItem value="wednesday">Wednesday</MenuItem>
-              <MenuItem value="thursday">Thursday</MenuItem>
-              <MenuItem value="friday">Friday</MenuItem>
-              <MenuItem value="saturday">Saturday</MenuItem>
-            </Select>
-          </FormControl>
-          )}
-
-          <TextField label="hour" name="hour" type="time" fullWidth margin="dense" value={currentTask?.hour || ""} onChange={handleChange} />
-
-          <FormControl fullWidth margin="dense">
-            <InputLabel>choose by</InputLabel>
-            <Select name="deviceSelection" value={currentTask?.deviceId ? "deviceId" : "deviceType"} onChange={handleChange}>
-              <MenuItem value="deviceId">single device</MenuItem>
-              <MenuItem value="deviceType">device type</MenuItem>
-            </Select>
-          </FormControl>
-
-          {currentTask?.deviceSelection === "deviceId" ? (
-            <TextField label="device" name="deviceId" fullWidth margin="dense" value={currentTask?.deviceId || ""} onChange={handleChange} />
-						// select
-          ) : (
-            <TextField label="deviceType" name="deviceType" fullWidth margin="dense" value={currentTask?.deviceType || ""} onChange={handleChange} />
-						// select
-          )}
-
-          <FormControl fullWidth margin="dense">
-            <InputLabel>status</InputLabel>
-            <Select name="isOn" value={currentTask?.isOn} onChange={(e) => handleToggle({ target: { checked: e.target.value === "on" } })}>
-              <MenuItem value="true">turn on</MenuItem>
-              <MenuItem value="false">turn of</MenuItem>
-            </Select>
-          </FormControl>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleClose} color="secondary">
-            cancel
-          </Button>
-          <Button onClick={handleSubmit} color="primary">
-            {currentTask?.id ? "update" : "apply"}
-          </Button>
-        </DialogActions>
-      </Dialog>
-    </Container>
-  )
+			<Dialog open={!!toDelete} onClose={() => setToDelete(null)} maxWidth='xs' fullWidth>
+				<DialogTitle>Delete task?</DialogTitle>
+				<DialogContent>
+					<SoftTypography variant='button' color='text' fontWeight='regular'>
+						“{toDelete?.name}” will stop running. This can't be undone.
+					</SoftTypography>
+				</DialogContent>
+				<DialogActions>
+					<SoftButton variant='text' color='secondary' onClick={() => setToDelete(null)}>
+						cancel
+					</SoftButton>
+					<SoftButton variant='gradient' color='error' onClick={confirmDelete}>
+						delete
+					</SoftButton>
+				</DialogActions>
+			</Dialog>
+		</SoftBox>
+	)
 }
 
-export default inject('scheduledTasksStore')(observer(ScheduledTasks))
+export default inject('scheduledTasksStore', 'devicesStore')(observer(ScheduledTasks))

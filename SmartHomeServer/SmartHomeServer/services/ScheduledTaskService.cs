@@ -11,12 +11,17 @@ namespace SmartHomeServer.services
         private readonly IHubContext<SystemHub> _systemHubConn;
         private readonly SystemHub _systemHubDict = new();
         private readonly IServiceScopeFactory _scopeFactory;
+        private DateTime? _lastCheck;
 
         public ScheduledTaskService(IServiceScopeFactory scopeFactory, IHubContext<SystemHub> systemHub)
         {
             _scopeFactory = scopeFactory;
             _systemHubConn = systemHub;
         }
+
+        // Payload is null for "turn off" tasks and for tasks without extra settings.
+        private static Dictionary<string, string>? ParsePayload(string? payload) =>
+            string.IsNullOrEmpty(payload) ? null : JsonSerializer.Deserialize<Dictionary<string, string>>(payload);
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
@@ -27,17 +32,22 @@ namespace SmartHomeServer.services
                     using (var scope = _scopeFactory.CreateScope())
                     {
                         DateTime now = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTime.UtcNow, "Israel Standard Time");
-                        DateTime oneMinuteAgo = now.AddMinutes(-1);
-                        var currentHour = now.Hour;
-                        var currentMinute = now.Minute;
+                        // Run everything due since the previous check, so a slow loop (or a task created
+                        // right after a check) can't skip a minute.
+                        DateTime since = _lastCheck ?? now.AddMinutes(-1);
                         string today = now.DayOfWeek.ToString();
 
                         var dbContext = scope.ServiceProvider.GetRequiredService<MyDbContext>();
-                        var tasksToRun =
+                        var candidates =
                             await dbContext.Scheduledtasks.Where(t =>
-                                (t.Recurrence == "None" && t.StartTime >= oneMinuteAgo && t.StartTime <= now) ||
-                                (t.Recurrence != "None" && t.RecurrenceDay == today && t.StartTime.Hour == currentHour && t.StartTime.Minute == currentMinute))
+                                (t.Recurrence == "None" && t.StartTime > since && t.StartTime <= now) ||
+                                (t.Recurrence != "None" && (t.Recurrence == "Daily" || t.RecurrenceDay == today)))
                             .ToListAsync(stoppingToken);
+                        // recurring tasks: only the time of day matters
+                        var tasksToRun = candidates.Where(t =>
+                            t.Recurrence == "None" || (now.Date + t.StartTime.TimeOfDay > since && now.Date + t.StartTime.TimeOfDay <= now))
+                            .ToList();
+                        _lastCheck = now;
 
                         foreach (Scheduledtask task in tasksToRun)
                         {
@@ -47,7 +57,7 @@ namespace SmartHomeServer.services
                             {
                                 if(task.Target == "DeviceType" && task.DeviceType != null)
                                 {
-                                    var status = JsonSerializer.Deserialize<Dictionary<string, string>>(task.Payload);
+                                    var status = ParsePayload(task.Payload);
                                     await _systemHubConn.Clients.Client(pair.house).SendAsync("RecieveActuatorChangeAll", task.DeviceType, task.IsOn, status);
                                     foreach(string dashId in pair.dashboards)
                                     {
@@ -59,7 +69,7 @@ namespace SmartHomeServer.services
                                     Actuator deviceData = new()
                                     {
                                         Id = task.DeviceId,
-                                        Status = JsonSerializer.Deserialize<Dictionary<string, string>>(task.Payload),
+                                        Status = ParsePayload(task.Payload),
                                         IsOn = task.IsOn
                                     };
                                     await _systemHubConn.Clients.Client(pair.house).SendAsync("ReceiveDataChangeNotification", Operation.Update, DeviceType.Actuator.ToString(), deviceData);

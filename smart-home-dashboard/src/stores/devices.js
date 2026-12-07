@@ -3,6 +3,7 @@ import { makeAutoObservable, when } from "mobx"
 import auth from "./auth"
 import Actuator from "../models/Actuator"
 import alert from "./alert"
+import { isMusic, isSensor } from "my-components/deviceMeta"
 
 const url = (process.env.REACT_APP_API_URL ?? "https://localhost:7231") + "/systemHub"
 const conn = new signalR.HubConnectionBuilder()
@@ -10,9 +11,12 @@ const conn = new signalR.HubConnectionBuilder()
             .withAutomaticReconnect()
             .build()
 
+const withoutNulls = obj => Object.fromEntries(Object.entries(obj ?? {}).filter(([_, value]) => value !== null))
+
 class Devices {
     _actuators = []
     _meters = []
+    houseConnected = false
 
    constructor() {
         makeAutoObservable(this) 
@@ -23,18 +27,9 @@ class Devices {
                 conn.on("Connected", (message) => {
                     console.log("dashboardConnected:",message)
                 })
-                conn.on("ReceiveInitData", (data) => {
-                    this.actuators = data.actuators ?? []
-                    this.meters = data.meters ?? []
-                })
-                conn.on("HouseConnected", (data) => {
-                    this.actuators = data.actuators ?? []
-                    this.meters = data.meters ?? []
-                    console.log('HouseConnected',data)
-                })
-                conn.on("HouseDisconnected", (message) => {
-                    console.log('HouseDisconnected',message)
-                })
+                conn.on("ReceiveInitData", (data) => this.setHouseData(data))
+                conn.on("HouseConnected", (data) => this.setHouseData(data))
+                conn.on("HouseDisconnected", () => this.setHouseConnected(false))
                 conn.on("ReceiveMessage", (message) => {
                     console.log(`ReceiveMessage: ${message}`)
                 })
@@ -57,10 +52,12 @@ class Devices {
                             case "Update":
                                 const index = this[type.toLowerCase() + 's'].findIndex(d => d.id === device.id)
                                 if (index !== -1) {
-                                    this[type.toLowerCase() + 's'][index] = {
-                                        ...this[type.toLowerCase() + 's'][index], 
-                                        ...Object.fromEntries(Object.entries(device).filter(([_, value]) => value !== null))
-                                    }
+                                    const list = this[type.toLowerCase() + 's']
+                                    const prev = list[index]
+                                    const next = { ...prev, ...withoutNulls(device) }
+                                    if (prev.status || device.status)
+                                        next.status = { ...prev.status, ...withoutNulls(device.status) }
+                                    list[index] = next
                                 }                                                                break
                         default:
                             console.log("Error ReceiveDataChangeNotification: Unknown action :",action)                        
@@ -72,7 +69,7 @@ class Devices {
                         return a.name == name ? 
                         {
                             ...a,
-                            status: {...a.status, ...Object.fromEntries(Object.entries(status).filter(([_, value]) => value !== null))},
+                            status: {...a.status, ...withoutNulls(status)},
                             isOn: isOn!=null ? isOn : a.isOn
                         }
                         : a
@@ -100,6 +97,41 @@ class Devices {
 
     get meters(){
         return this._meters
+    }
+
+    setHouseData(data) {
+        this.actuators = data?.actuators ?? []
+        this.meters = data?.meters ?? []
+        this.houseConnected = true
+    }
+
+    setHouseConnected(connected) {
+        this.houseConnected = connected
+    }
+
+    // devices the user can switch / schedule (not cameras, which have their own widget, and not sensors)
+    get controllables() {
+        return this.actuators.filter(device => device.name.toLowerCase() !== 'camera' && !isSensor(device.name))
+    }
+
+    get musicPlayers() {
+        return this.actuators.filter(device => isMusic(device.name))
+    }
+
+    // read-only devices
+    get sensors() {
+        return this.actuators.filter(device => isSensor(device.name))
+    }
+
+    // rooms that have controllable devices or sensors
+    get rooms() {
+        return [...new Set([...this.controllables, ...this.sensors].map(a => a.room).filter(Boolean))]
+    }
+
+    // device types with their devices, e.g. [{type:'light', devices:[...]}]
+    get actuatorTypes() {
+        const types = [...new Set(this.controllables.map(a => a.name))]
+        return types.map(type => ({ type, devices: this.controllables.filter(a => a.name === type) }))
     }
 
     get cameras() {

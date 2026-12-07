@@ -6,7 +6,8 @@ using SmartHomeServer;
 using SmartHomeServer.Classes;
 using System.Security.Claims;
 
-[Authorize(Roles = "pro")]
+// role claim comes from users.Role (enum: Standard|Pro|Admin) and IsInRole is case-sensitive
+[Authorize(Roles = "Pro,Admin")]
 [Route("api/[controller]")]
 [ApiController]
 public class ScheduledTasksController : ControllerBase

@@ -1,95 +1,62 @@
-import { Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, FormControlLabel, Icon, Slider, Switch, TextField, ToggleButton, ToggleButtonGroup } from "@mui/material"
+import { Dialog, DialogActions, DialogContent, DialogTitle, Icon } from "@mui/material"
 import SoftBox from "components/SoftBox"
-import SoftInput from "components/SoftInput"
+import SoftButton from "components/SoftButton"
 import SoftTypography from "components/SoftTypography"
 import { useEffect, useState } from "react"
+import StatusFields from "./StatusFields"
 
-const EditStatusDialog=(props)=>{
-    const {open, setOpen, handleApplyStatus} = props
-    const [status,setStatus] = useState(props.currentStatus ?? {})
+// Edit a device's status (or a whole device type's, when currentStatus is empty).
+// initStatus = known ranges for the type (deviceMeta.statusRanges); falls back to the current status keys.
+const EditStatusDialog = ({ open, setOpen, handleApplyStatus, initStatus, currentStatus, title = "Settings", subtitle, icon = "tune" }) => {
+  const [status, setStatus] = useState(currentStatus ?? {})
 
-    const handleClose = () => {
-      setOpen(false)
-    }
+  useEffect(() => {
+    if (open) setStatus(currentStatus ?? {})
+  }, [open, currentStatus])
 
-    useEffect(() => {
-      setStatus(props.currentStatus ?? {})
-    }, [props.currentStatus])
+  const spec = initStatus ?? currentStatus
+  const close = () => setOpen(false)
 
-    const handleInputChange = (key, value) => {
-      setStatus((prev) => ({
-        ...prev,
-        [key]: value.toString()
-      }))
-    }
-  
-    return (
-      <>
-        <Dialog
-          open={open}
-          onClose={handleClose}
-          PaperProps={{
-            component: 'form',
-            onSubmit: (event) => {
-              event.preventDefault()
-              handleApplyStatus(status)
-              handleClose()
-            },
-          }}
-        >
-          <DialogTitle>Edit</DialogTitle>
-          <DialogContent sx={{display:'flex', flexDirection:'column', gap:'10px', width:'450px', maxWidth:'90%'}}>
-            {Object.entries(props.initStatus ?? status).map(([key, values]) => (
-              <SoftBox key={key+'Box'}>
-                <SoftTypography color='info' variant='h6'>{key}</SoftTypography>
-                {values.includes('true') && values.includes('false') && values.length==2 ?
-                  <FormControlLabel
-                      key={key}
-                      control={
-                        <Switch
-                          defaultChecked={status[key]=='true'}
-                          onChange={(e) => handleInputChange(key, e.target.checked)}
-                          color="info"
-                        />
-                      }
-                      label={key}
-                      sx={{marginLeft:'5px'}}
-                  />
-                : Array.isArray(values) ? values.length==2 && /^\d+$/.test(values[0]) ?
-                  <Slider
-                    key={key}
-                    min={Number(values[0])}
-                    max={Number(values[1])}
-                    value={Number(status[key]??values[0])}
-                    valueLabelDisplay="auto"
-                    marks
-                    step={Number(status[key])>=1000 ? 200 : Number(status[key])>=40 ? 10 : 1}
-                    onChange={e=>handleInputChange(key,e.target.value)}
-                  />
-                : <ToggleButtonGroup
-                    key={key}
-                    value={status[key]}
-                    exclusive
-                    onChange={e=>handleInputChange(key,e.target.value)}
-                    aria-label="text alignment"
-                  >
-                    {values.map(option=><ToggleButton value={option}>{option}</ToggleButton>)}
-                  </ToggleButtonGroup>        
-                 : <SoftInput
-                    key={key}
-                    label={key}
-                    value={status[key]}
-                    type={/^\d+$/.test(values[0]) ? "number" : "text"} 
-                    onChange={(e) => handleInputChange(key, e.target.value)}
-                />}</SoftBox>
-            ))} 
-          </DialogContent>
-          <DialogActions>
-            <Button color='light' onClick={handleClose}>Cancel</Button>
-            <Button color='dark' type="submit">Apply</Button>
-          </DialogActions>
-        </Dialog>
-      </>)
+  return (
+    <Dialog
+      open={open}
+      onClose={close}
+      fullWidth
+      maxWidth="xs"
+      PaperProps={{
+        component: 'form',
+        onSubmit: (event) => {
+          event.preventDefault()
+          handleApplyStatus(status)
+          close()
+        },
+      }}
+    >
+      <DialogTitle>
+        <SoftBox display="flex" alignItems="center" gap={1.5}>
+          <SoftBox variant="gradient" bgColor="info" color="white" width="2.5rem" height="2.5rem" borderRadius="md"
+            display="flex" justifyContent="center" alignItems="center" shadow="md">
+            <Icon fontSize="small">{icon}</Icon>
+          </SoftBox>
+          <SoftBox lineHeight={1}>
+            <SoftTypography variant="h6" textTransform="capitalize">{title}</SoftTypography>
+            {subtitle && <SoftTypography variant="caption" color="text" textTransform="capitalize">{subtitle}</SoftTypography>}
+          </SoftBox>
+        </SoftBox>
+      </DialogTitle>
+      <DialogContent>
+        <SoftBox pt={1}>
+          {spec && Object.keys(spec).length
+            ? <StatusFields spec={spec} value={status} onChange={setStatus} />
+            : <SoftTypography variant="button" color="text">This device has no adjustable settings.</SoftTypography>}
+        </SoftBox>
+      </DialogContent>
+      <DialogActions>
+        <SoftButton variant="text" color="secondary" onClick={close}>Cancel</SoftButton>
+        <SoftButton variant="gradient" color="info" type="submit">Apply</SoftButton>
+      </DialogActions>
+    </Dialog>
+  )
 }
 
 export default EditStatusDialog
