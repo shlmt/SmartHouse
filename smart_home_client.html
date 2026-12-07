@@ -432,6 +432,12 @@
 							<div style="text-align: center; color: #666; padding: 15px; font-size: 12px">🔒 System Secure</div>
 						</div>
 					</div>
+
+					<div class="alerts-panel">
+						<div class="meters-title">📹 Camera</div>
+						<video id="cameraPreview" autoplay muted playsinline style="width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; background: #222"></video>
+						<div id="cameraViewers" style="text-align: center; color: #666; font-size: 12px; margin-top: 6px">Not streaming</div>
+					</div>
 				</div>
 			</div>
 		</div>
@@ -442,7 +448,7 @@
 		</div>
 
 		<script>
-			const base_url = 'https://smarthouse-server.onrender.com'
+			const base_url = 'https://localhost:7231'
 			let connection
 			let devices = [
 				{
@@ -464,7 +470,9 @@
 				{ id: 'kkk', name: 'smoke detector', room: 'kitchen', isOn: true, status: { level: '0' } },
 				{ id: 'lll', name: 'alarm system', room: 'entrance', isOn: true, status: { armed: 'true' } },
 				{ id: 'mmm', name: 'garden lights', room: 'outdoor', isOn: false, status: { brightness: '80' } },
-				{ id: 'nnn', name: 'sprinkler', room: 'garden', isOn: false, status: { duration: '30', zone: '1' } }
+				{ id: 'nnn', name: 'sprinkler', room: 'garden', isOn: false, status: { duration: '30', zone: '1' } },
+				{ id: 'cam1', name: 'camera', room: 'living room', isOn: true, status: {} },
+				{ id: 'cam2', name: 'camera', room: 'kitchen', isOn: true, status: {} }
 			]
 
 			let meters = [
@@ -486,7 +494,8 @@
 				'smoke detector': '🔍',
 				'alarm system': '🚨',
 				'garden lights': '🌟',
-				sprinkler: '💧'
+				sprinkler: '💧',
+				camera: '📹'
 			}
 
 			const roomIcons = {
@@ -550,6 +559,17 @@
 					handleBulkDeviceChange(deviceType, isOn, status, 'server')
 				})
 
+				connection.on('CameraStreamRequested', (dashboardId, cameraId) => {
+					logEvent(`📹 Dashboard requested camera ${cameraId}`, 'server')
+					startCameraStream(dashboardId, cameraId)
+				})
+
+				connection.on('CameraStreamStopped', (dashboardId, cameraId) => {
+					closeCameraPeers((p) => p.dashId === dashboardId && (!cameraId || p.cameraId === cameraId))
+				})
+
+				connection.on('ReceiveWebRtcSignal', handleWebRtcSignal)
+
 				connection.on('Error', (message) => {
 					logEvent(`❌ Error: ${message}`, 'system')
 					updateConnectionStatus('Error', false)
@@ -581,6 +601,7 @@
 					const deviceIndex = devices.findIndex((d) => d.id === deviceData.id)                    
 					if (deviceIndex !== -1) {
 						devices[deviceIndex] = { ...devices[deviceIndex], ...deviceData }
+						closeStreamsOfOffCameras()
 						animateDeviceUpdate(deviceData.id)
 						renderDevices()
 						updateStats()
@@ -605,6 +626,7 @@
 						animateDeviceUpdate(device.id)
 					}
 				})
+				closeStreamsOfOffCameras()
 				renderDevices()
 				updateStats()
 			}
@@ -761,6 +783,7 @@
 				const device = devices.find((d) => d.id === deviceId)
 				if (device) {
 					device.isOn = !device.isOn
+					closeStreamsOfOffCameras()
 					connection.invoke('NotifyActuatorChange', 'update', device)
 					logEvent(`🔄 Local: ${device.isOn ? 'ON' : 'OFF'} ${device.name}`, 'local')
 					animateDeviceUpdate(deviceId)
@@ -882,6 +905,100 @@
 				connection.invoke('NotifySensorAlert', type, location, message)
 
 				setTimeout(() => alert.remove(), 10000)
+			}
+
+			// ===== Camera streaming (WebRTC) =====
+			// The server only relays signaling; the video goes directly house -> dashboard.
+			// One RTCPeerConnection per (dashboard, camera); all of them share the same webcam stream.
+			// Signal payload = JSON {sid, data}; sid identifies one session so stale signals are ignored.
+			const rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }
+			const cameraPeers = new Map() // `${dashId}|${cameraId}` -> { pc, dashId, cameraId, sid, queue, pendingIce }
+			let localStream = null
+
+			async function getLocalStream() {
+				if (!localStream) {
+					localStream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 }, audio: false })
+					document.getElementById('cameraPreview').srcObject = localStream
+				}
+				return localStream
+			}
+
+			function sendSignal(dashId, cameraId, sid, type, data) {
+				return connection.invoke('SendWebRtcSignal', dashId, cameraId, type, JSON.stringify({ sid, data }))
+			}
+
+			async function startCameraStream(dashId, cameraId) {
+				const key = `${dashId}|${cameraId}`
+				closeCameraPeers((p) => p.dashId === dashId && p.cameraId === cameraId)
+				const camera = devices.find((d) => d.id === cameraId && d.name === 'camera')
+				if (!camera || !camera.isOn) {
+					sendSignal(dashId, cameraId, null, 'error', camera ? 'camera is off' : 'camera not found')
+					return
+				}
+				const sid = Date.now().toString(36) + Math.random().toString(36).slice(2)
+				const peer = { pc: new RTCPeerConnection(rtcConfig), dashId, cameraId, sid, queue: Promise.resolve(), pendingIce: [] }
+				cameraPeers.set(key, peer)
+				updateCameraPanel()
+				try {
+					const stream = await getLocalStream()
+					if (cameraPeers.get(key) !== peer) return closeCameraPeers(() => false) // stopped while opening the webcam
+					stream.getTracks().forEach((track) => peer.pc.addTrack(track, stream))
+					peer.pc.onicecandidate = (e) => e.candidate && sendSignal(dashId, cameraId, sid, 'ice', e.candidate).catch(() => {})
+					peer.pc.onconnectionstatechange = () => {
+						if (peer.pc.connectionState === 'failed') closeCameraPeers((p) => p === peer)
+						updateCameraPanel()
+					}
+					await peer.pc.setLocalDescription(await peer.pc.createOffer())
+					await sendSignal(dashId, cameraId, sid, 'offer', peer.pc.localDescription)
+				} catch (err) {
+					logEvent(`❌ Camera: ${err.message}`, 'system')
+					closeCameraPeers((p) => p === peer)
+					sendSignal(dashId, cameraId, sid, 'error', `camera error: ${err.message}`)
+				}
+			}
+
+			function handleWebRtcSignal(dashId, cameraId, type, payload) {
+				const peer = cameraPeers.get(`${dashId}|${cameraId}`)
+				const { sid, data } = JSON.parse(payload)
+				if (!peer || peer.sid !== sid) return
+				peer.queue = peer.queue
+					.then(async () => {
+						if (type === 'answer') {
+							await peer.pc.setRemoteDescription(data)
+							for (const c of peer.pendingIce.splice(0)) await peer.pc.addIceCandidate(c)
+						} else if (type === 'ice') {
+							if (peer.pc.remoteDescription) await peer.pc.addIceCandidate(data)
+							else peer.pendingIce.push(data)
+						}
+					})
+					.catch((err) => logEvent(`❌ WebRTC: ${err.message}`, 'system'))
+			}
+
+			// close every peer matching filter; release the webcam when nobody watches
+			function closeCameraPeers(filter) {
+				for (const [key, peer] of cameraPeers) {
+					if (!filter(peer)) continue
+					peer.pc.close()
+					cameraPeers.delete(key)
+				}
+				if (cameraPeers.size === 0 && localStream) {
+					localStream.getTracks().forEach((t) => t.stop())
+					localStream = null
+					document.getElementById('cameraPreview').srcObject = null
+				}
+				updateCameraPanel()
+			}
+
+			function closeStreamsOfOffCameras() {
+				const offIds = devices.filter((d) => d.name === 'camera' && !d.isOn).map((d) => d.id)
+				closeCameraPeers((p) => offIds.includes(p.cameraId))
+			}
+
+			function updateCameraPanel() {
+				const viewers = new Set([...cameraPeers.values()].map((p) => p.dashId)).size
+				document.getElementById('cameraViewers').textContent = viewers
+					? `🔴 Streaming to ${viewers} dashboard${viewers > 1 ? 's' : ''}`
+					: 'Not streaming'
 			}
 
 			window.addEventListener('load', () => {

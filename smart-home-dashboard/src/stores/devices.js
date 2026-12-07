@@ -102,6 +102,10 @@ class Devices {
         return this._meters
     }
 
+    get cameras() {
+        return this.actuators.filter(device => device.name.toLowerCase() === 'camera')
+    }
+
     get lightActuators() {
         return this.actuators.filter(device => device.name.toLowerCase() === 'light')
     }
@@ -127,4 +131,5 @@ class Devices {
     }
 }
 
+export { conn }
 export default new Devices()

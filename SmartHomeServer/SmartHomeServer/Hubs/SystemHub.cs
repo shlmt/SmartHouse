@@ -239,6 +239,62 @@ namespace SmartHomeServer.Hubs
             }
         }
 
+        // ===== Camera streaming: WebRTC signaling only. Video flows house <-> dashboard directly (peer-to-peer). =====
+
+        // dashboard -> house: "start streaming cameraId to me"
+        public async Task RequestCameraStream(string cameraId)
+        {
+            var pair = await GetCallerSystem();
+            if (pair == null) return;
+            if (pair.Value.house == null)
+            {
+                await Clients.Caller.SendAsync("CameraStreamError", cameraId, "house is not connected.");
+                return;
+            }
+            await Clients.Client(pair.Value.house).SendAsync("CameraStreamRequested", Context.ConnectionId, cameraId);
+        }
+
+        // dashboard -> house: "stop streaming cameraId to me"
+        public async Task StopCameraStream(string cameraId)
+        {
+            var pair = await GetCallerSystem();
+            if (pair?.house == null) return;
+            await Clients.Client(pair.Value.house).SendAsync("CameraStreamStopped", Context.ConnectionId, cameraId);
+        }
+
+        // relay of SDP offer/answer, ICE candidates and errors between the house and one of its dashboards.
+        // type: "offer" | "answer" | "ice" | "error"; payload: JSON string (opaque to the server)
+        public async Task SendWebRtcSignal(string targetConnId, string cameraId, string type, string payload)
+        {
+            var pair = await GetCallerSystem();
+            if (pair == null) return;
+            var (house, dashboards) = pair.Value;
+            bool callerIsHouse = house == Context.ConnectionId;
+            bool allowed = callerIsHouse ? dashboards.Contains(targetConnId) : targetConnId == house;
+            if (!allowed)
+            {
+                await Clients.Caller.SendAsync("Error", "WebRTC target is not part of this system.");
+                return;
+            }
+            await Clients.Client(targetConnId).SendAsync("ReceiveWebRtcSignal", Context.ConnectionId, cameraId, type, payload);
+        }
+
+        private async Task<(string house, List<string> dashboards)?> GetCallerSystem()
+        {
+            string systemId = Context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(systemId))
+            {
+                await Clients.Caller.SendAsync("Auth Error", "invalid systemId. please login");
+                return null;
+            }
+            if (!SystemConnections.TryGetValue(systemId, out var pair))
+            {
+                await Clients.Caller.SendAsync("Error", "systemId not found.");
+                return null;
+            }
+            return pair;
+        }
+
         public override async Task OnDisconnectedAsync(Exception exception)
         {
             string systemId = Context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -265,6 +321,8 @@ namespace SmartHomeServer.Hubs
                 else if (pair.dashboards.Contains(Context.ConnectionId))
                 {
                     pair.dashboards.Remove(Context.ConnectionId);
+                    if (pair.house != null) // close all camera streams of this dashboard
+                        await Clients.Client(pair.house).SendAsync("CameraStreamStopped", Context.ConnectionId, null);
                     if (pair.dashboards.Count == 0 && pair.house==null)
                     {
                         SystemConnections.TryRemove(systemId, out _);
