@@ -19,6 +19,7 @@ import Billing from "pages/Billing"
 import Upgrade from "pages/Upgrade"
 import ScheduleTasks from "pages/ScheduleTasks"
 import Scenarios from "pages/Scenarios"
+import AssistantWidget from "my-components/assistant/AssistantWidget"
 
 const App = (props) => {
   const isLoggedIn = props.authStore.isLoggedIn
@@ -72,6 +73,7 @@ const App = (props) => {
               <Route path="/logout" element={<Logout logout={props.authStore.logout}/>}/>
             </Routes>
           </DashboardLayout>
+          <AssistantWidget />
         </>
         :
         <Routes>

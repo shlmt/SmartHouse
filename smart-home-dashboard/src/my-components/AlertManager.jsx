@@ -27,7 +27,7 @@ const Toast = ({ alert, onClose }) => (
   </Slide>
 )
 
-const AlertManager = ({ alertStore }) => {
+const AlertManager = ({ alertStore, assistantStore, authStore }) => {
   const [play, { stop }] = useSound(soundUrl)
 
   useEffect(() => {
@@ -41,10 +41,14 @@ const AlertManager = ({ alertStore }) => {
   }
 
   return (
-    <SoftBox position="fixed" bottom={20} right={20} zIndex={10000} display="flex" flexDirection="column" alignItems="flex-end">
+    // Logged in: lift the stack above the assistant launcher; beside the panel while it is open (top on small screens).
+    <SoftBox position="fixed" zIndex={10000} display="flex" flexDirection="column" alignItems="flex-end"
+      sx={!authStore.isLoggedIn ? { bottom: 20, right: 20 }
+        : assistantStore.open ? { top: { xs: 12, sm: 12, md: 'auto' }, bottom: { xs: 'auto', sm: 'auto', md: 20 }, right: { xs: 12, md: 440 } }
+        : { bottom: 88, right: 20 }}>
       {alertStore.alerts.map(alert => <Toast key={alert.id} alert={alert} onClose={() => handleDismiss(alert.id)} />)}
     </SoftBox>
   )
 }
 
-export default inject('alertStore')(observer(AlertManager))
+export default inject('alertStore', 'assistantStore', 'authStore')(observer(AlertManager))

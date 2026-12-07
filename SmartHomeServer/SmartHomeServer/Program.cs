@@ -5,6 +5,10 @@ using Microsoft.IdentityModel.Tokens;
 using SmartHomeServer;
 using SmartHomeServer.Hubs;
 using SmartHomeServer.services;
+using Microsoft.AspNetCore.RateLimiting;
+using SmartHomeServer.services.Assistant;
+using System.Security.Claims;
+using System.Threading.RateLimiting;
 using System.Text;
 using System.Text.Json.Serialization;
 
@@ -87,6 +91,29 @@ builder.Services
 
 builder.Services.AddHostedService<ScheduledTaskService>();
 
+// ===== AI assistant =====
+builder.Services.AddSingleton(AssistantSettings.Resolve(builder.Configuration));
+builder.Services.AddHttpClient<LlmClient>(c => c.Timeout = TimeSpan.FromSeconds(60));
+builder.Services.AddSingleton<HomeGateway>();
+builder.Services.AddSingleton<PendingActionStore>();
+builder.Services.AddScoped<DbActionChecker>();
+builder.Services.AddScoped<ActionExecutor>();
+builder.Services.AddScoped<ToolRunner>();
+builder.Services.AddScoped<AssistantAgent>();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy(AssistantController.RateLimitPolicy, httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "anonymous",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = 12, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+    options.OnRejected = async (context, token) =>
+    {
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        await context.HttpContext.Response.WriteAsJsonAsync(new { message = "You are sending messages too fast. Please wait a moment and try again." }, token);
+    };
+});
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -101,6 +128,7 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapControllers();
 

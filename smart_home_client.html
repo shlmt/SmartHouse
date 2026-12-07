@@ -701,6 +701,9 @@
 
 				connection.on('ScenariosChanged', loadScenarios)
 
+				// client result: the server's AI assistant asks for the current state
+				connection.on('RequestStateSnapshot', () => ({ actuators: devices, meters, environment: buildEnvironment() }))
+
 				connection.on('ScenarioRunRequested', (scenarioId) => {
 					const scenario = scenarios.find((s) => s.id === scenarioId)
 					if (scenario) runScenario(scenario, 'dashboard')
@@ -1233,23 +1236,25 @@
 			}
 
 			// dashboards show these values, so the user sees what the scenarios see
-			function sendEnvironment() {
-				if (!connection || connection.state !== 'Connected') return
+			function buildEnvironment() {
 				const w = world()
 				const text = (v) => (v == null ? '' : String(v))
-				connection
-					.invoke('NotifyEnvironment', {
-						manual: text(w.manual),
-						temp: text(w.temp),
-						humidity: text(w.humidity),
-						wind: text(w.wind),
-						raining: text(w.raining),
-						night: text(w.night),
-						sunrise: w.sunrise ? new Date(w.sunrise).toISOString() : '',
-						sunset: w.sunset ? new Date(w.sunset).toISOString() : '',
-						people: text(w.people)
-					})
-					.catch(() => {})
+				return {
+					manual: text(w.manual),
+					temp: text(w.temp),
+					humidity: text(w.humidity),
+					wind: text(w.wind),
+					raining: text(w.raining),
+					night: text(w.night),
+					sunrise: w.sunrise ? new Date(w.sunrise).toISOString() : '',
+					sunset: w.sunset ? new Date(w.sunset).toISOString() : '',
+					people: text(w.people)
+				}
+			}
+
+			function sendEnvironment() {
+				if (!connection || connection.state !== 'Connected') return
+				connection.invoke('NotifyEnvironment', buildEnvironment()).catch(() => {})
 			}
 
 			async function loadScenarios() {
