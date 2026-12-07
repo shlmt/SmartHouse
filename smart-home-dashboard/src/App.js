@@ -18,6 +18,7 @@ import AlertManager from "my-components/AlertManager"
 import Billing from "pages/Billing"
 import Upgrade from "pages/Upgrade"
 import ScheduleTasks from "pages/ScheduleTasks"
+import Scenarios from "pages/Scenarios"
 
 const App = (props) => {
   const isLoggedIn = props.authStore.isLoggedIn
@@ -66,7 +67,7 @@ const App = (props) => {
               <Route path="/profile/upgrade" element={<Upgrade/>}/>
               <Route path="/billing" element={isPro ? <Billing/> : <Navigate to="../profile/upgrade" />}/>
               <Route path="/schedule" element={isPro ? <ScheduleTasks/> : <Navigate to="../profile/upgrade" />}/>
-              <Route path="/scenario" element={isPro ? <>scenario</> : <Navigate to="../profile/upgrade" />}/>
+              <Route path="/scenario" element={isPro ? <Scenarios/> : <Navigate to="../profile/upgrade" />}/>
               <Route path="/history" element={isPro ? <>history</> : <Navigate to="../profile/upgrade" />}/>
               <Route path="/logout" element={<Logout logout={props.authStore.logout}/>}/>
             </Routes>

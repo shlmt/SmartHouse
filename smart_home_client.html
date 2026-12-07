@@ -305,6 +305,58 @@
 				color: white;
 			}
 
+			.env-row {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 8px;
+				margin-bottom: 8px;
+				font-size: 12px;
+			}
+
+			.env-row input[type='range'] {
+				flex: 1;
+				min-width: 0;
+			}
+
+			.env-row .env-label {
+				width: 86px;
+				flex-shrink: 0;
+			}
+
+			.env-row .env-value {
+				width: 62px;
+				flex-shrink: 0;
+				text-align: right;
+				font-weight: bold;
+			}
+
+			.control-btn.selected {
+				background: #667eea;
+				color: white;
+				border-color: #667eea;
+			}
+
+			.scenario-row {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 8px;
+				padding: 6px 8px;
+				margin-bottom: 4px;
+				background: #f8f9fa;
+				border-radius: 6px;
+				font-size: 12px;
+			}
+
+			.scenario-row.paused {
+				opacity: 0.5;
+			}
+
+			.scenario-row.fired {
+				background: #fff3cd;
+			}
+
 			@keyframes pulse {
 				0%,
 				100% {
@@ -421,6 +473,70 @@
 				</div>
 
 				<div>
+					<div class="meters-panel" style="margin-bottom: 15px">
+						<div class="meters-title">🌍 Environment</div>
+						<div class="env-row">
+							<span class="env-label">Weather</span>
+							<span>
+								<button class="control-btn" id="envLive" onclick="setManual(false)">Live</button>
+								<button class="control-btn" id="envManual" onclick="setManual(true)">Simulate</button>
+							</span>
+						</div>
+						<div class="env-row">
+							<span class="env-label">🌡️ Outside</span>
+							<input type="range" id="envTemp" min="-5" max="45" step="1" oninput="setEnv('temp', +this.value)" />
+							<span class="env-value" id="envTempValue">--</span>
+						</div>
+						<div class="env-row">
+							<span class="env-label">💧 Humidity</span>
+							<input type="range" id="envHumidity" min="0" max="100" step="1" oninput="setEnv('humidity', +this.value)" />
+							<span class="env-value" id="envHumidityValue">--</span>
+						</div>
+						<div class="env-row">
+							<span class="env-label">💨 Wind</span>
+							<input type="range" id="envWind" min="0" max="100" step="1" oninput="setEnv('wind', +this.value)" />
+							<span class="env-value" id="envWindValue">--</span>
+						</div>
+						<div class="env-row">
+							<span class="env-label">🌧️ Rain</span>
+							<span>
+								<button class="control-btn" id="envDry" onclick="setEnv('raining', false)">Dry</button>
+								<button class="control-btn" id="envRain" onclick="setEnv('raining', true)">Raining</button>
+							</span>
+						</div>
+						<div class="env-row">
+							<span class="env-label">☀️ Sun</span>
+							<span id="envSunTimes" style="flex: 1; color: #666">--</span>
+							<span>
+								<button class="control-btn" id="envDay" onclick="setEnv('night', false)">Day</button>
+								<button class="control-btn" id="envNight" onclick="setEnv('night', true)">Night</button>
+							</span>
+						</div>
+						<div class="env-row" style="margin-bottom: 0">
+							<span class="env-label">👥 At home</span>
+							<span>
+								<button class="control-btn" onclick="setPeople(-1)">−</button>
+								<span id="envPeople" style="display: inline-block; width: 24px; text-align: center; font-weight: bold">2</span>
+								<button class="control-btn" onclick="setPeople(1)">+</button>
+								<button class="control-btn" id="envNobody" onclick="toggleNobodyHome()">Nobody home</button>
+							</span>
+						</div>
+						<div class="env-row" style="margin-bottom: 0">
+							<span class="env-label">🏃 Motion</span>
+							<span>
+								<select id="envMotionRoom" style="font-size: 11px; padding: 2px 4px; border: 1px solid #ddd; border-radius: 4px"></select>
+								<button class="control-btn" onclick="senseMotion(document.getElementById('envMotionRoom').value)">Motion!</button>
+							</span>
+						</div>
+					</div>
+
+					<div class="meters-panel" style="margin-bottom: 15px">
+						<div class="meters-title">⚡ Scenarios</div>
+						<div id="scenariosContainer">
+							<div style="text-align: center; color: #666; font-size: 12px">No scenarios</div>
+						</div>
+					</div>
+
 					<div class="meters-panel">
 						<div class="meters-title">Meters</div>
 						<div id="metersContainer"></div>
@@ -471,6 +587,14 @@
 				{ id: 'lll', name: 'alarm system', room: 'entrance', isOn: true, status: { armed: 'true' } },
 				{ id: 'mmm', name: 'garden lights', room: 'outdoor', isOn: false, status: { brightness: '80' } },
 				{ id: 'nnn', name: 'sprinkler', room: 'garden', isOn: false, status: { duration: '30', zone: '1' } },
+				{ id: 'mot1', name: 'motion sensor', room: 'entrance', isOn: true, status: { motion: 'false' } },
+				{ id: 'mot-bedroom', name: 'motion sensor', room: 'bedroom', isOn: true, status: { motion: 'false' } },
+				{ id: 'mot-kitchen', name: 'motion sensor', room: 'kitchen', isOn: true, status: { motion: 'false' } },
+				{ id: 'mot-living-room', name: 'motion sensor', room: 'living room', isOn: true, status: { motion: 'false' } },
+				{ id: 'mot-outdoor', name: 'motion sensor', room: 'outdoor', isOn: true, status: { motion: 'false' } },
+				{ id: 'mot-garden', name: 'motion sensor', room: 'garden', isOn: true, status: { motion: 'false' } },
+				{ id: 'leak1', name: 'water leak sensor', room: 'kitchen', isOn: true, status: { leak: 'false' } },
+				{ id: 'th1', name: 'temperature sensor', room: 'living room', isOn: true, status: { tmp: '24', humidity: '45' } },
 				{ id: 'cam1', name: 'camera', room: 'living room', isOn: true, status: {} },
 				{ id: 'cam2', name: 'camera', room: 'kitchen', isOn: true, status: {} }
 			]
@@ -495,6 +619,9 @@
 				'alarm system': '🚨',
 				'garden lights': '🌟',
 				sprinkler: '💧',
+				'motion sensor': '🏃',
+				'water leak sensor': '🚰',
+				'temperature sensor': '🌡️',
 				camera: '📹'
 			}
 
@@ -520,6 +647,7 @@
 					.then((response) => response.json())
 					.then((data) => {
 						console.log('Login success:', data)
+						houseCoordinates = data.coordinates || houseCoordinates
 						document.getElementById('loginScreen').style.display = 'none'
 						document.getElementById('mainContainer').style.display = 'block'
 						initializeSignalR()
@@ -546,6 +674,7 @@
 
 				connection.on('DashboardConnected', (dashboardId) => {
 					connection.invoke('SendDataToSpecificDashboard', dashboardId, devices, meters)
+					sendEnvironment()
 					logEvent(`📊 Dashboard connected: ${dashboardId}`, 'system')
 				})
 
@@ -570,6 +699,13 @@
 
 				connection.on('ReceiveWebRtcSignal', handleWebRtcSignal)
 
+				connection.on('ScenariosChanged', loadScenarios)
+
+				connection.on('ScenarioRunRequested', (scenarioId) => {
+					const scenario = scenarios.find((s) => s.id === scenarioId)
+					if (scenario) runScenario(scenario, 'dashboard')
+				})
+
 				connection.on('Error', (message) => {
 					logEvent(`❌ Error: ${message}`, 'system')
 					updateConnectionStatus('Error', false)
@@ -589,6 +725,7 @@
 						}, 1000)
 
 						simulateDeviceActivity()
+						startScenarioEngine()
 					})
 					.catch((err) => {
 						console.error('Connection error:', err)
@@ -608,6 +745,7 @@
 						animateDeviceUpdate(deviceData.id)
 						renderDevices()
 						updateStats()
+						evaluateScenarios()
 					}
 				}
                 else if (action === 'add') {
@@ -632,6 +770,7 @@
 				closeStreamsOfOffCameras()
 				renderDevices()
 				updateStats()
+				if (source === 'server') evaluateScenarios()
 			}
 
 			function renderDevices() {
@@ -695,6 +834,11 @@
 				if (status.mode) statusText += `🔄 ${status.mode} `
 				if (status.volume) statusText += `🔊 ${status.volume} `
 				if (status.brightness) statusText += `☀️ ${status.brightness}% `
+				if (status.motion) statusText += status.motion === 'true' ? '🏃 motion ' : 'no motion '
+				if (status.leak) statusText += status.leak === 'true' ? '💦 leak ' : 'dry '
+				if (status.level) statusText += `🌫️ ${status.level}% `
+				if (device.name === 'temperature sensor') statusText += `🌡️ ${status.tmp}°C 💧 ${status.humidity}% `
+				if (status.armed) statusText += status.armed === 'true' ? '🔒 armed ' : '🔓 disarmed '
 
 				return statusText
 			}
@@ -757,6 +901,29 @@
 					}
 				}
 
+				// sensors: simulate what they sense
+				if (device.name === 'motion sensor') {
+					controls.push(`<button class="control-btn" onclick="senseMotion('${device.id}')">Motion!</button>`)
+				}
+				if (device.name === 'water leak sensor') {
+					const leaking = device.status.leak === 'true'
+					controls.push(
+						`<button class="control-btn" onclick="setSensor('${device.id}', 'leak', '${!leaking}')">${leaking ? 'Dry up' : 'Leak!'}</button>`
+					)
+				}
+				if (device.name === 'smoke detector') {
+					const smoke = parseInt(device.status.level) > 0
+					controls.push(
+						`<button class="control-btn" onclick="setSensor('${device.id}', 'level', '${smoke ? 0 : 80}')">${smoke ? 'Clear' : 'Smoke!'}</button>`
+					)
+				}
+				if (device.name === 'temperature sensor') {
+					controls.push(`<button class="control-btn" onclick="adjustDevice('${device.id}', 'tmp', -1)">°C-</button>`)
+					controls.push(`<button class="control-btn" onclick="adjustDevice('${device.id}', 'tmp', 1)">°C+</button>`)
+					controls.push(`<button class="control-btn" onclick="adjustDevice('${device.id}', 'humidity', -5)">Hum-</button>`)
+					controls.push(`<button class="control-btn" onclick="adjustDevice('${device.id}', 'humidity', 5)">Hum+</button>`)
+				}
+
 				controls.unshift(
 					`<button class="control-btn" onclick="toggleDevice('${device.id}')">${device.isOn ? 'OFF' : 'ON'}</button>`
 				)
@@ -792,6 +959,7 @@
 					animateDeviceUpdate(deviceId)
 					renderDevices()
 					updateStats()
+					evaluateScenarios()
 				}
 			}
 
@@ -813,6 +981,8 @@
 						newValue = Math.max(0, Math.min(100, newValue))
 					} else if (property === 'channel') {
 						newValue = Math.max(1, Math.min(999, newValue))
+					} else if (property === 'humidity' || property === 'level') {
+						newValue = Math.max(0, Math.min(100, newValue))
 					}
 
 					device.status[property] = newValue.toString()
@@ -820,6 +990,7 @@
 					logEvent(`🔄 Local: ${device.name} ${property} -> ${newValue}`, 'local')
 					animateDeviceUpdate(deviceId)
 					renderDevices()
+					evaluateScenarios()
 				}
 			}
 
@@ -888,6 +1059,7 @@
 						}
 					})
 					renderMeters()
+					evaluateScenarios()
 				}, 5000)
 			}
 
@@ -909,6 +1081,329 @@
 
 				setTimeout(() => alert.remove(), 10000)
 			}
+
+			// ===== Sensors (simulated) =====
+			const motionTimers = {}
+
+			function setSensor(deviceId, key, value) {
+				const device = devices.find((d) => d.id === deviceId)
+				if (!device) return
+				device.status = { ...device.status, [key]: String(value) }
+				connection.invoke('NotifyActuatorChange', 'update', device)
+				logEvent(`📟 Sensor: ${device.name} ${key} -> ${value}`, 'local')
+				animateDeviceUpdate(deviceId)
+				renderDevices()
+				evaluateScenarios()
+			}
+
+			// motion is momentary: it clears itself after a few seconds
+			function senseMotion(deviceId) {
+				setSensor(deviceId, 'motion', 'true')
+				clearTimeout(motionTimers[deviceId])
+				motionTimers[deviceId] = setTimeout(() => setSensor(deviceId, 'motion', 'false'), 8000)
+			}
+
+			// ===== Scenarios (trigger-based automations) =====
+			// The server only stores scenarios; this house evaluates them, because it owns the device state
+			// and the sensors. A scenario = { id, name, isEnabled, trigger, conditions[], actions[] }:
+			//   trigger    sun      { event: sunrise|sunset, offset (minutes) }
+			//              weather  { metric: temp|humidity|wind, op: above|below, value } | { metric: rain, op: starts|stops }
+			//              presence { event: left|arrived }
+			//              device   { target: DeviceId|DeviceType, deviceId, deviceType, field: isOn|<status key>, op: is|above|below, value }
+			//              meter    { meterId, op: above|below, value }
+			//              any trigger may carry `for` (minutes it has to stay true)
+			//   conditions time { from, to } | sun { state: day|night } | presence { state: home|away } | weather { state: dry|raining }
+			//   actions    { kind: device, target, deviceId, deviceType, isOn, status } | { kind: notify, message }
+			// Triggers are edge-triggered: a scenario runs when its trigger turns true, not while it stays true.
+			let houseCoordinates = '31.7884719 35.2187944'
+			let scenarios = []
+			const scenarioStates = new Map() // id -> { key, since, fired, lastRun }
+			const SUN_WINDOW = 15 * 60000
+
+			// what the triggers see. `live` comes from the weather service, `manual` from the Environment panel.
+			const environment = {
+				manual: false,
+				people: 2,
+				live: { temp: null, humidity: null, wind: null, raining: false, sunrise: null, sunset: null },
+				sim: { temp: 22, humidity: 50, wind: 10, raining: false, night: false }
+			}
+
+			function world() {
+				const { manual, live, sim, people } = environment
+				const now = Date.now()
+				const liveNight = live.sunrise && live.sunset ? now < live.sunrise || now >= live.sunset : new Date().getHours() >= 18 || new Date().getHours() < 6
+				return {
+					manual,
+					people,
+					temp: manual ? sim.temp : live.temp,
+					humidity: manual ? sim.humidity : live.humidity,
+					wind: manual ? sim.wind : live.wind,
+					raining: manual ? sim.raining : live.raining,
+					night: manual ? sim.night : liveNight,
+					sunrise: live.sunrise,
+					sunset: live.sunset
+				}
+			}
+
+			async function fetchWeather() {
+				const [lat, lon] = houseCoordinates.split(' ')
+				try {
+					const res = await fetch(
+						`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+							'&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m&daily=sunrise,sunset&timeformat=unixtime&timezone=auto&forecast_days=1'
+					)
+					const data = await res.json()
+					environment.live = {
+						temp: data.current.temperature_2m,
+						humidity: data.current.relative_humidity_2m,
+						wind: data.current.wind_speed_10m,
+						raining: data.current.precipitation > 0,
+						sunrise: data.daily.sunrise[0] * 1000,
+						sunset: data.daily.sunset[0] * 1000
+					}
+				} catch (err) {
+					logEvent('⚠️ Weather service unavailable – use Simulate', 'system')
+				}
+				environmentChanged()
+			}
+
+			function setManual(manual) {
+				if (manual && !environment.manual) {
+					// start the simulation from the real values, so nothing jumps
+					const w = world()
+					environment.sim = { temp: Math.round(w.temp ?? 22), humidity: Math.round(w.humidity ?? 50), wind: Math.round(w.wind ?? 10), raining: w.raining, night: w.night }
+				}
+				environment.manual = manual
+				scenarioStates.clear() // a different source is not an event: start from the current state
+				environmentChanged()
+			}
+
+			function setEnv(key, value) {
+				if (!environment.manual) setManual(true)
+				environment.sim[key] = value
+				environmentChanged()
+			}
+
+			function setPeople(delta) {
+				environment.people = Math.max(0, Math.min(9, environment.people + delta))
+				environmentChanged()
+			}
+
+			// toggles: "Nobody home" empties the house, "Someone's back" brings one person back
+			function toggleNobodyHome() {
+				environment.people = environment.people === 0 ? 1 : 0
+				environmentChanged()
+			}
+
+			function environmentChanged() {
+				renderEnvironment()
+				sendEnvironment()
+				evaluateScenarios()
+			}
+
+			const clock = (ms) => (ms ? new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) : '--:--')
+
+			function renderEnvironment() {
+				const w = world()
+				const select = (id, on) => document.getElementById(id).classList.toggle('selected', on)
+				select('envLive', !w.manual)
+				select('envManual', w.manual)
+				select('envDry', !w.raining)
+				select('envRain', w.raining)
+				select('envDay', !w.night)
+				select('envNight', w.night)
+				for (const [id, value, unit] of [['envTemp', w.temp, '°C'], ['envHumidity', w.humidity, '%'], ['envWind', w.wind, ' km/h']]) {
+					document.getElementById(id).value = value ?? 0
+					document.getElementById(id + 'Value').textContent = value == null ? '--' : `${Math.round(value)}${unit}`
+				}
+				document.getElementById('envSunTimes').textContent = `${clock(w.sunrise)} – ${clock(w.sunset)}`
+				document.getElementById('envPeople').textContent = w.people
+				document.getElementById('envNobody').textContent = w.people === 0 ? "Someone's back" : 'Nobody home'
+
+				// motion rooms = rooms that have a motion sensor; keep the user's choice when the list is rebuilt
+				const motionSelect = document.getElementById('envMotionRoom')
+				const motionSensors = devices.filter((d) => d.name === 'motion sensor')
+				const motionKey = motionSensors.map((d) => d.id).join()
+				if (motionSelect.dataset.key !== motionKey) {
+					const chosen = motionSelect.value
+					motionSelect.innerHTML = motionSensors.map((d) => `<option value="${d.id}">${d.room}</option>`).join('')
+					motionSelect.dataset.key = motionKey
+					if (chosen) motionSelect.value = chosen
+				}
+			}
+
+			// dashboards show these values, so the user sees what the scenarios see
+			function sendEnvironment() {
+				if (!connection || connection.state !== 'Connected') return
+				const w = world()
+				const text = (v) => (v == null ? '' : String(v))
+				connection
+					.invoke('NotifyEnvironment', {
+						manual: text(w.manual),
+						temp: text(w.temp),
+						humidity: text(w.humidity),
+						wind: text(w.wind),
+						raining: text(w.raining),
+						night: text(w.night),
+						sunrise: w.sunrise ? new Date(w.sunrise).toISOString() : '',
+						sunset: w.sunset ? new Date(w.sunset).toISOString() : '',
+						people: text(w.people)
+					})
+					.catch(() => {})
+			}
+
+			async function loadScenarios() {
+				try {
+					const res = await fetch(`${base_url}/api/Scenarios`, { credentials: 'include' })
+					scenarios = res.ok ? await res.json() : [] // 403 = not a Pro account
+				} catch (err) {
+					scenarios = []
+				}
+				evaluateScenarios()
+			}
+
+			function startScenarioEngine() {
+				renderEnvironment()
+				loadScenarios()
+				fetchWeather()
+				setInterval(fetchWeather, 10 * 60000)
+				setInterval(evaluateScenarios, 15000) // time-based triggers: sun, "for N minutes"
+			}
+
+			const number = (v) => parseFloat(v)
+
+			function compare(actual, op, expected) {
+				if (actual === null || actual === undefined || actual === '') return false
+				if (op === 'above') return number(actual) > number(expected)
+				if (op === 'below') return number(actual) < number(expected)
+				return String(actual).toLowerCase() === String(expected).toLowerCase()
+			}
+
+			function triggerActive(t, w, now) {
+				switch (t.type) {
+					case 'sun': {
+						if (w.manual) return w.night === (t.event === 'sunset')
+						const at = t.event === 'sunset' ? w.sunset : w.sunrise
+						if (!at) return false
+						const start = at + (Number(t.offset) || 0) * 60000
+						return now >= start && now < start + SUN_WINDOW
+					}
+					case 'weather':
+						if (t.metric === 'rain') return w.raining === (t.op !== 'stops')
+						return compare(w[t.metric], t.op, t.value)
+					case 'presence':
+						return t.event === 'arrived' ? w.people > 0 : w.people === 0
+					case 'device':
+						return devices
+							.filter((d) => (t.target === 'DeviceType' ? d.name === t.deviceType : d.id === t.deviceId))
+							.some((d) => compare(t.field === 'isOn' ? d.isOn : d.status?.[t.field], t.op, t.value))
+					case 'meter':
+						return compare(meters.find((m) => m.id === t.meterId)?.value, t.op, t.value)
+					default:
+						return false
+				}
+			}
+
+			function conditionMet(c, w) {
+				switch (c.type) {
+					case 'time': {
+						const d = new Date()
+						const hhmm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+						return c.from <= c.to ? hhmm >= c.from && hhmm < c.to : hhmm >= c.from || hhmm < c.to // may cross midnight
+					}
+					case 'sun':
+						return w.night === (c.state === 'night')
+					case 'presence':
+						return (w.people > 0) === (c.state === 'home')
+					case 'weather':
+						return w.raining === (c.state === 'raining')
+					default:
+						return true
+				}
+			}
+
+			function evaluateScenarios() {
+				const now = Date.now()
+				const w = world()
+				for (const scenario of scenarios) {
+					const active = scenario.isEnabled && triggerActive(scenario.trigger, w, now)
+					const waitMs = (Number(scenario.trigger.for) || 0) * 60000
+					const key = JSON.stringify([scenario.isEnabled, scenario.trigger])
+					let state = scenarioStates.get(scenario.id)
+					if (!state || state.key !== key) {
+						// new or edited scenario: note where things stand, don't fire for what is already true
+						state = { key, since: active ? now : null, fired: active && !waitMs, lastRun: state?.lastRun }
+						scenarioStates.set(scenario.id, state)
+						continue
+					}
+					if (!active) {
+						state.since = null
+						state.fired = false
+						continue
+					}
+					state.since ??= now
+					if (state.fired || now - state.since < waitMs) continue
+					state.fired = true
+					if ((scenario.conditions || []).every((c) => conditionMet(c, w))) runScenario(scenario, 'trigger')
+					else logEvent(`⏭️ Scenario skipped (conditions): ${scenario.name}`, 'system')
+				}
+				for (const id of scenarioStates.keys()) if (!scenarios.some((s) => s.id === id)) scenarioStates.delete(id)
+				renderScenarios()
+			}
+
+			function runScenario(scenario, source) {
+				let message = null
+				for (const action of scenario.actions || []) {
+					if (action.kind === 'notify') {
+						message = action.message || scenario.name
+					} else if (action.target === 'DeviceType') {
+						if (!devices.some((d) => d.name === action.deviceType)) continue
+						handleBulkDeviceChange(action.deviceType, action.isOn, action.status, 'scenario')
+						connection.invoke('NotifyActuatorChangeAll', action.deviceType, action.isOn, action.status || null)
+					} else {
+						const device = devices.find((d) => d.id === action.deviceId)
+						if (!device) continue
+						device.isOn = action.isOn
+						if (action.status) device.status = { ...device.status, ...action.status }
+						closeStreamsOfOffCameras()
+						animateDeviceUpdate(device.id)
+						connection.invoke('NotifyActuatorChange', 'update', device)
+					}
+				}
+				const state = scenarioStates.get(scenario.id)
+				if (state) state.lastRun = Date.now()
+				connection.invoke('NotifyScenarioRun', scenario.id, message)
+				logEvent(`⚡ Scenario (${source}): ${scenario.name}`, 'server')
+				renderDevices()
+				updateStats()
+				setTimeout(evaluateScenarios, 0) // the actions may trigger other scenarios
+			}
+
+			function renderScenarios() {
+				const container = document.getElementById('scenariosContainer')
+				if (!scenarios.length) {
+					container.innerHTML = '<div style="text-align: center; color: #666; font-size: 12px">No scenarios – add them in the dashboard (Pro)</div>'
+					return
+				}
+				container.innerHTML = scenarios
+					.map((s) => {
+						const state = scenarioStates.get(s.id)
+						const recent = state?.lastRun && Date.now() - state.lastRun < 20000
+						const status = !s.isEnabled ? 'paused' : state?.lastRun ? `ran ${clock(state.lastRun)}` : state?.since ? 'active' : 'waiting'
+						return `<div class="scenario-row ${s.isEnabled ? '' : 'paused'} ${recent ? 'fired' : ''}">
+							<span>${s.isEnabled ? '🟢' : '⏸️'} ${escapeHtml(s.name)}</span>
+							<span style="color: #666; white-space: nowrap">${status}</span>
+						</div>`
+					})
+					.join('')
+			}
+
+			function escapeHtml(text) {
+				const div = document.createElement('div')
+				div.textContent = text
+				return div.innerHTML
+			}
+
 
 			// ===== Camera streaming (WebRTC) =====
 			// The server only relays signaling; the video goes directly house -> dashboard.

@@ -7,14 +7,17 @@ import useSound from "use-sound"
 
 const soundUrl = 'warning.wav'
 
-// Small, quiet toasts: white card, colored icon. Only sensor warnings play a sound.
+// Soft UI notification: white card, gradient icon box on the left. Only sensor warnings play a sound.
 const Toast = ({ alert, onClose }) => (
   <Slide direction="left" in mountOnEnter unmountOnExit>
-    <SoftBox display="flex" alignItems="center" gap={1} bgColor="white" shadow="md" borderRadius="lg"
-      pl={1.5} pr={0.5} py={0.75} mt={1} maxWidth="22rem" role="status"
-      sx={({ palette }) => ({ borderLeft: `3px solid ${palette[alert.color ?? 'info']?.main ?? palette.info.main}` })}>
-      {alert.icon && <Icon fontSize="small" color={alert.color ?? 'info'} sx={{ flexShrink: 0 }}>{alert.icon}</Icon>}
-      <SoftTypography variant="button" fontWeight="regular" color="dark" textTransform="none" sx={{ flexGrow: 1, lineHeight: 1.3 }}>
+    <SoftBox display="flex" alignItems="center" gap={1.5} bgColor="white" shadow="lg" borderRadius="xl"
+      pl={1.5} pr={0.5} py={1.5} mt={1} role="status"
+      sx={{ width: '22rem', maxWidth: 'calc(100vw - 40px)' }}>
+      <SoftBox variant="gradient" bgColor={alert.color ?? 'info'} color="white" display="flex" alignItems="center"
+        justifyContent="center" width="2.5rem" height="2.5rem" borderRadius="md" shadow="md" sx={{ flexShrink: 0 }}>
+        <Icon fontSize="small">{alert.icon ?? 'notifications'}</Icon>
+      </SoftBox>
+      <SoftTypography variant="button" fontWeight="medium" color="dark" textTransform="none" sx={{ flexGrow: 1, lineHeight: 1.4 }}>
         {alert.message}
       </SoftTypography>
       <IconButton size="small" onClick={onClose} aria-label="dismiss">

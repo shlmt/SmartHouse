@@ -9,7 +9,6 @@ namespace SmartHomeServer.services
     public class ScheduledTaskService : BackgroundService
     {
         private readonly IHubContext<SystemHub> _systemHubConn;
-        private readonly SystemHub _systemHubDict = new();
         private readonly IServiceScopeFactory _scopeFactory;
         private DateTime? _lastCheck;
 
@@ -51,8 +50,7 @@ namespace SmartHomeServer.services
 
                         foreach (Scheduledtask task in tasksToRun)
                         {
-                            var pair = _systemHubDict.getSystemConnId(task.UserId.ToString());
-                            var connId = _systemHubDict.getHouseConnId(task.UserId.ToString());
+                            var pair = SystemHub.GetSystem(task.UserId.ToString());
                             if (!string.IsNullOrEmpty(pair.house))
                             {
                                 if(task.Target == "DeviceType" && task.DeviceType != null)

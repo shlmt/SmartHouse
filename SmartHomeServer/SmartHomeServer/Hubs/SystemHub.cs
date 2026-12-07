@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion.Internal;
 using SmartHomeServer.Classes;
 using System;
@@ -12,6 +13,17 @@ namespace SmartHomeServer.Hubs
     public class SystemHub:Hub
     {
         private static readonly ConcurrentDictionary<string, (string house, List<string> dashboards)> SystemConnections = new();
+        private readonly MyDbContext _db;
+
+        public SystemHub(MyDbContext db)
+        {
+            _db = db;
+        }
+
+        // connections of one system, for code outside the hub (controllers, background services)
+        public static (string house, List<string> dashboards) GetSystem(string systemId) =>
+            !string.IsNullOrEmpty(systemId) && SystemConnections.TryGetValue(systemId, out var pair) ? pair : (null, null);
+
         public async Task ConnectHouse(Actuator[] actuators, Meter[] meters)
         {
             string systemId = Context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -279,6 +291,54 @@ namespace SmartHomeServer.Hubs
             await Clients.Client(targetConnId).SendAsync("ReceiveWebRtcSignal", Context.ConnectionId, cameraId, type, payload);
         }
 
+        // ===== Scenarios (trigger-based automations): stored here, evaluated and run by the house. =====
+
+        // house -> dashboards: "this scenario just ran" (also keeps the last run / run count)
+        public async Task NotifyScenarioRun(int scenarioId, string? message)
+        {
+            var pair = await GetCallerSystem();
+            if (pair == null) return;
+            if (pair.Value.house != Context.ConnectionId)
+            {
+                await Clients.Caller.SendAsync("Error", "Only the house runs scenarios.");
+                return;
+            }
+            var userId = new Guid(Context.User!.FindFirst(ClaimTypes.NameIdentifier)!.Value);
+            var scenario = await _db.Scenarios.FirstOrDefaultAsync(s => s.Id == scenarioId && s.UserId == userId);
+            if (scenario == null) return;
+            scenario.LastTriggeredAt = DateTime.UtcNow;
+            scenario.RunCount++;
+            await _db.SaveChangesAsync();
+            foreach (var dashId in pair.Value.dashboards)
+            {
+                await Clients.Client(dashId).SendAsync("ScenarioRan", scenario.Id, scenario.Name, scenario.LastTriggeredAt, scenario.RunCount, message);
+            }
+        }
+
+        // dashboard -> house: run the actions of a scenario now, whatever its trigger says
+        public async Task RunScenario(int scenarioId)
+        {
+            var pair = await GetCallerSystem();
+            if (pair == null) return;
+            if (pair.Value.house == null)
+            {
+                await Clients.Caller.SendAsync("Error", "house is not connected.");
+                return;
+            }
+            await Clients.Client(pair.Value.house).SendAsync("ScenarioRunRequested", scenarioId);
+        }
+
+        // house -> dashboards: what the triggers currently see (weather, sun, who's home). Not stored.
+        public async Task NotifyEnvironment(Dictionary<string, string> environment)
+        {
+            var pair = await GetCallerSystem();
+            if (pair == null || pair.Value.house != Context.ConnectionId) return;
+            foreach (var dashId in pair.Value.dashboards)
+            {
+                await Clients.Client(dashId).SendAsync("ReceiveEnvironment", environment);
+            }
+        }
+
         private async Task<(string house, List<string> dashboards)?> GetCallerSystem()
         {
             string systemId = Context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value;
@@ -338,23 +398,6 @@ namespace SmartHomeServer.Hubs
             Console.WriteLine(Context.User?.FindFirst(ClaimTypes.Role)?.Value);
             Console.WriteLine(Context.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value);
             return base.OnConnectedAsync();
-        }
-
-        internal string? getHouseConnId(string systemId)
-        {
-            if (!string.IsNullOrEmpty(systemId) && SystemConnections.TryGetValue(systemId, out var pair))
-            {
-                return pair.house;
-            }
-            return null;
-        }
-        internal (string house, List<string> dashboards) getSystemConnId(string systemId)
-        {
-            if (!string.IsNullOrEmpty(systemId) && SystemConnections.TryGetValue(systemId, out var pair))
-            {
-                return pair;
-            }
-            return (null, null);
         }
     }
 }

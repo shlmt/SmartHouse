@@ -1,54 +1,16 @@
-import { Collapse, Dialog, DialogActions, DialogContent, DialogTitle, Divider, Icon, InputBase, ListSubheader, MenuItem, Select, Switch } from "@mui/material"
+import { Collapse, Dialog, DialogActions, DialogContent, DialogTitle, Divider, Icon, ListSubheader, MenuItem, Switch } from "@mui/material"
 import SoftBox from "components/SoftBox"
 import SoftButton from "components/SoftButton"
 import SoftInput from "components/SoftInput"
 import SoftTypography from "components/SoftTypography"
 import { deviceIcon, pluralize, statusSpecFor } from "my-components/deviceMeta"
+import { Label, Section, SoftSelect } from "my-components/FormParts"
 import Segmented from "my-components/Segmented"
 import StatusFields from "my-components/StatusFields"
 import { useEffect, useMemo, useState } from "react"
 import { DAYS, recurrenceLabel, taskSummary, toDateInput, toTimeInput } from "./scheduleUtils"
 
 const NAME_MAX = 45 // DB column length
-
-const Label = ({ children, hint }) => (
-  <SoftBox display="flex" justifyContent="space-between" alignItems="baseline" mb={0.75}>
-    <SoftTypography variant="caption" fontWeight="bold" color="text" textTransform="uppercase">{children}</SoftTypography>
-    {hint && <SoftTypography variant="caption" color="secondary">{hint}</SoftTypography>}
-  </SoftBox>
-)
-
-const Section = ({ icon, title, children }) => (
-  <SoftBox mb={2.5}>
-    <SoftBox display="flex" alignItems="center" gap={1} mb={1.5}>
-      <Icon fontSize="small" color="info">{icon}</Icon>
-      <SoftTypography variant="h6" fontWeight="medium">{title}</SoftTypography>
-    </SoftBox>
-    {children}
-  </SoftBox>
-)
-
-// Select styled as a Soft UI input (theme hides MUI's arrow, so we render our own).
-const SoftSelect = ({ value, onChange, placeholder, children, renderLabel }) => (
-  <Select
-    fullWidth
-    displayEmpty
-    value={value ?? ''}
-    onChange={e => onChange(e.target.value)}
-    input={<InputBase />}
-    renderValue={v => (
-      <SoftBox display="flex" alignItems="center" justifyContent="space-between" width="100%">
-        <SoftTypography variant="button" fontWeight="regular" color={v ? "dark" : "secondary"} textTransform="capitalize" noWrap>
-          {v ? renderLabel(v) : placeholder}
-        </SoftTypography>
-        <Icon fontSize="small" sx={{ color: ({ palette }) => palette.text.main }}>expand_more</Icon>
-      </SoftBox>
-    )}
-    MenuProps={{ PaperProps: { sx: { maxHeight: 320 } } }}
-  >
-    {children}
-  </Select>
-)
 
 const emptyForm = (day) => {
   const at = day ? new Date(day) : new Date()

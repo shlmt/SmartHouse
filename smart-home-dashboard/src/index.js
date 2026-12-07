@@ -10,6 +10,7 @@ import authStore from "stores/auth";
 import alertStore from "stores/alert";
 import { SoftUIControllerProvider } from 'context';
 import scheduledTasksStore from 'stores/scheduleTasksStore';
+import scenariosStore from 'stores/scenarios';
 
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
@@ -18,7 +19,8 @@ const stores = {
   devicesStore,
   authStore,
   alertStore,
-  scheduledTasksStore
+  scheduledTasksStore,
+  scenariosStore
 };
 
 root.render(

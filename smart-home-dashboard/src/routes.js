@@ -2,8 +2,9 @@ import CreditCard from "examples/Icons/CreditCard";
 import Profile from "pages/Profile";
 import Billing from "pages/Billing";
 import Dashboard from "pages/Dashboard";
-import { AutoGraphRounded, DashboardRounded, Person4Rounded, Schedule, Timelapse } from "@mui/icons-material";
+import { AutoGraphRounded, BoltRounded, DashboardRounded, Person4Rounded, Schedule } from "@mui/icons-material";
 import ScheduleTasks from "pages/ScheduleTasks";
+import Scenarios from "pages/Scenarios";
 
 const routes = [
     {
@@ -30,8 +31,8 @@ const routes = [
       name: "Scenario",
       key: "scenario",
       route: "/scenario",
-      icon: <Timelapse size="12px" />,
-      component: <>trigers</>,
+      icon: <BoltRounded size="12px" />,
+      component: <Scenarios/>,
       noCollapse: true,
       pro: true,
     },

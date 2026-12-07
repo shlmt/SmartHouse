@@ -21,6 +21,8 @@ public partial class MyDbContext : DbContext
 
     public virtual DbSet<Scheduledtask> Scheduledtasks { get; set; }
 
+    public virtual DbSet<Scenario> Scenarios { get; set; }
+
     public virtual DbSet<User> Users { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -75,6 +77,26 @@ public partial class MyDbContext : DbContext
                 .HasForeignKey(d => d.UserId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("scheduledtasks_ibfk_1");
+        });
+
+        modelBuilder.Entity<Scenario>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PRIMARY");
+
+            entity.ToTable("scenarios");
+
+            entity.HasIndex(e => e.UserId, "UserId");
+
+            entity.Property(e => e.Name).HasMaxLength(60);
+            entity.Property(e => e.Icon).HasMaxLength(40);
+            entity.Property(e => e.TemplateKey).HasMaxLength(40);
+            entity.Property(e => e.Definition).HasColumnType("json");
+            entity.Property(e => e.LastTriggeredAt).HasColumnType("datetime");
+
+            entity.HasOne(d => d.User).WithMany()
+                .HasForeignKey(d => d.UserId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("scenarios_ibfk_1");
         });
 
         modelBuilder.Entity<User>(entity =>

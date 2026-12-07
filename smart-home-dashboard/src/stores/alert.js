@@ -19,7 +19,7 @@ class AlertStore {
     }
 
     addAlert({message, color = 'info', icon=null, seconds=5}) {
-        const id = Date.now()
+        const id = Date.now() + Math.random() // unique even for alerts in the same millisecond
         this.alerts.push({ id, message, color, icon: icon || mapIcons[color]})
         seconds && setTimeout(() => this.removeAlert(id), seconds * 1000)
     }

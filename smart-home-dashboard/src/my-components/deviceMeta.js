@@ -16,6 +16,9 @@ const deviceIcons = {
   'alarm system': 'security',
   'garden lights': 'deck',
   'sprinkler': 'water_drop',
+  'motion sensor': 'directions_walk',
+  'water leak sensor': 'water_damage',
+  'temperature sensor': 'thermostat',
 }
 
 const meterIcons = {
