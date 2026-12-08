@@ -12,21 +12,28 @@
 				box-sizing: border-box;
 			}
 
+			:root {
+				--accent: #5b6cf0;
+				--accent-soft: #eef0ff;
+				--text: #2b3350;
+				--muted: #7a83a6;
+				--card: #ffffff;
+				--line: #e6e9f2;
+			}
+
 			body {
 				font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-				background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+				background: linear-gradient(160deg, #eef2fb 0%, #e3e9f6 100%);
 				min-height: 100vh;
-				color: #333;
+				color: var(--text);
 				font-size: 14px;
 			}
 
+			/* ===== login ===== */
 			.login-screen {
 				position: fixed;
-				top: 0;
-				left: 0;
-				width: 100%;
-				height: 100%;
-				background: rgba(0, 0, 0, 0.9);
+				inset: 0;
+				background: linear-gradient(160deg, #1d2547 0%, #2f3b74 100%);
 				display: flex;
 				align-items: center;
 				justify-content: center;
@@ -35,262 +42,877 @@
 
 			.login-card {
 				background: white;
-				padding: 30px;
-				border-radius: 12px;
-				box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+				padding: 32px;
+				border-radius: 20px;
+				box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
 				text-align: center;
-				max-width: 320px;
+				max-width: 340px;
 				width: 90%;
 			}
 
 			.login-card h2 {
-				margin-bottom: 20px;
-				color: #667eea;
+				margin-bottom: 6px;
 				font-size: 24px;
+			}
+
+			.login-card p {
+				color: var(--muted);
+				font-size: 13px;
+				margin-bottom: 18px;
 			}
 
 			.login-form input {
 				width: 100%;
 				padding: 12px;
-				margin: 8px 0;
-				border: 1px solid #ddd;
-				border-radius: 6px;
+				margin: 6px 0;
+				border: 1px solid var(--line);
+				border-radius: 10px;
 				font-size: 14px;
 			}
 
 			.login-form input:focus {
 				outline: none;
-				border-color: #667eea;
+				border-color: var(--accent);
 			}
 
 			.login-btn {
 				width: 100%;
 				padding: 12px;
-				background: linear-gradient(45deg, #667eea, #764ba2);
+				background: linear-gradient(135deg, #5b6cf0, #8a5cf0);
 				color: white;
 				border: none;
-				border-radius: 6px;
-				font-size: 16px;
+				border-radius: 10px;
+				font-size: 15px;
+				font-weight: 600;
 				cursor: pointer;
-				margin-top: 15px;
+				margin-top: 14px;
 			}
 
 			.login-btn:hover {
-				opacity: 0.9;
+				opacity: 0.92;
 			}
 
+			/* ===== layout ===== */
 			.main-container {
 				display: none;
-				padding: 15px;
-				max-width: 1200px;
+				padding: 18px;
+				max-width: 1400px;
 				margin: 0 auto;
 			}
 
-			.header {
-				text-align: center;
-				margin-bottom: 20px;
-				color: #2d3e88;
+			.topbar {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				flex-wrap: wrap;
+				gap: 12px;
+				margin-bottom: 16px;
 			}
 
-			.header h1 {
-				font-size: 28px;
-				margin-bottom: 10px;
-				text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+			.topbar h1 {
+				font-size: 22px;
+			}
+
+			.topbar h1 small {
+				font-size: 13px;
+				font-weight: 400;
+				color: var(--muted);
+				margin-left: 8px;
 			}
 
 			.status-bar {
 				display: flex;
-				justify-content: center;
-				gap: 15px;
-				margin-bottom: 20px;
+				gap: 8px;
+				flex-wrap: wrap;
 			}
 
 			.status-item {
-				background: rgba(255, 255, 255, 0.9);
-				padding: 8px 15px;
-				border-radius: 8px;
-				text-align: center;
+				background: var(--card);
+				padding: 7px 14px;
+				border-radius: 12px;
 				font-size: 12px;
+				color: var(--muted);
+				box-shadow: 0 2px 10px rgba(30, 41, 90, 0.06);
+				display: flex;
+				gap: 6px;
+				align-items: center;
+			}
+
+			.status-item b {
+				color: var(--text);
 			}
 
 			.dashboard {
 				display: grid;
-				grid-template-columns: 2fr 1fr;
-				gap: 20px;
+				grid-template-columns: minmax(0, 1fr) 340px;
+				gap: 18px;
+				align-items: start;
 			}
 
-			.house-layout {
-				background: rgba(255, 255, 255, 0.95);
-				border-radius: 12px;
-				padding: 20px;
-				box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+			.side {
+				display: flex;
+				flex-direction: column;
+				gap: 14px;
+			}
+
+			.panel {
+				background: var(--card);
+				border-radius: 18px;
+				padding: 16px 18px;
+				box-shadow: 0 8px 26px rgba(30, 41, 90, 0.07);
+			}
+
+			.panel-title {
+				font-size: 14px;
+				font-weight: 700;
+				margin-bottom: 12px;
+			}
+
+			.control-btn {
+				padding: 4px 10px;
+				border: 1px solid var(--line);
+				border-radius: 8px;
+				background: #f7f8fc;
+				color: var(--text);
+				cursor: pointer;
+				font-size: 12px;
+				transition: all 0.15s;
+			}
+
+			.control-btn:hover {
+				background: var(--accent);
+				border-color: var(--accent);
+				color: white;
+			}
+
+			.control-btn.selected {
+				background: var(--accent);
+				color: white;
+				border-color: var(--accent);
+			}
+
+			/* ===== 3D house ===== */
+			@property --glow {
+				syntax: '<color>';
+				inherits: true;
+				initial-value: rgba(255, 255, 255, 0);
+			}
+
+			@property --shade {
+				syntax: '<number>';
+				inherits: true;
+				initial-value: 0;
+			}
+
+			.house-card {
+				position: relative;
+				background: var(--card);
+				border-radius: 20px;
+				overflow: hidden;
+				box-shadow: 0 8px 26px rgba(30, 41, 90, 0.08);
+				--sky: #bfe3ff;
+				--wall: #fbf8f2;
+				--wall-side: #e9e1d3;
+				--wall-cap: #c9bca8;
+				--soil: #8a6a4a;
+			}
+
+			.house-card.night {
+				--sky: #1c2a4a;
+				--wall: #a9a39a;
+				--wall-side: #8f8980;
+				--wall-cap: #77716a;
+				--soil: #4a3a2a;
+			}
+
+			.viewport {
+				position: relative;
+				height: 460px;
+				perspective: 1600px;
+				perspective-origin: 50% 35%;
+				overflow: hidden;
+				background: linear-gradient(180deg, #cfe9ff 0%, #f2f8ff 75%);
+				transition: background 1s;
+			}
+
+			.raining .viewport {
+				background: linear-gradient(180deg, #aebccd 0%, #e1e7ef 75%);
+			}
+
+			.night .viewport {
+				background: radial-gradient(1px 1px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 32% 8%, #fff, transparent),
+					radial-gradient(1.5px 1.5px at 58% 14%, #fff, transparent), radial-gradient(1px 1px at 78% 22%, #fff, transparent),
+					radial-gradient(1px 1px at 90% 9%, #fff, transparent), linear-gradient(180deg, #0b1430 0%, #1f2d55 80%);
+			}
+
+			.scene {
+				position: absolute;
+				left: 50%;
+				top: 50%;
+				width: 560px;
+				height: 420px;
+				margin: -210px 0 0 -280px;
+				transform-style: preserve-3d;
+				--tx: 50deg;
+				--tz: -30deg;
+				transform: translateY(var(--dy, -26px)) scale(var(--s, 1)) rotateX(var(--tx)) rotateZ(var(--tz));
+			}
+
+			.ground {
+				position: absolute;
+				inset: 0;
+				border-radius: 6px;
+				background: repeating-linear-gradient(60deg, #a2d98c 0 14px, #99d283 14px 28px);
+				transition: filter 1s;
+			}
+
+			.ground-edge {
+				position: absolute;
+				height: 16px;
+				transform-origin: 0 0;
+				background: linear-gradient(180deg, #6f9e5a 0 3px, var(--soil) 3px);
+			}
+
+			.plinth,
+			.path {
+				position: absolute;
+				transform: translateZ(0.5px);
+				transition: filter 1s;
+			}
+
+			.plinth {
+				background: #e7e0d3;
+				border-radius: 4px;
+				box-shadow: 0 0 24px rgba(0, 0, 0, 0.18);
+			}
+
+			.path {
+				background: repeating-linear-gradient(180deg, #e9e3d7 0 14px, transparent 14px 21px);
+			}
+
+			.night .ground,
+			.night .plinth,
+			.night .path {
+				filter: brightness(0.5) saturate(0.8);
 			}
 
 			.room {
-				margin-bottom: 20px;
-				padding: 15px;
-				background: #f8f9fa;
-				border-radius: 8px;
-				border-left: 3px solid #667eea;
+				position: absolute;
+				transform-style: preserve-3d;
+				transform: translateZ(1px);
+				transition: --glow 0.9s, --shade 0.9s;
 			}
 
-			.room-title {
-				font-size: 16px;
-				font-weight: bold;
-				margin-bottom: 10px;
-				color: #667eea;
+			.floor {
+				position: absolute;
+				inset: 0;
+				background-image: radial-gradient(ellipse 75% 75% at 50% 50%, var(--glow) 0%, transparent 100%),
+					linear-gradient(rgba(10, 16, 42, var(--shade)), rgba(10, 16, 42, var(--shade))), var(--tex);
+				background-size: auto, auto, var(--tex-size, auto);
+				box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06), inset 0 0 24px rgba(0, 0, 0, 0.12);
 			}
 
-			.devices-grid {
-				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-				gap: 10px;
+			.room.outside .floor {
+				border-radius: 10px;
 			}
 
-			.device {
-				background: white;
-				border-radius: 8px;
-				padding: 12px;
-				box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-				transition: all 0.2s ease;
+			.f-wood {
+				--tex: repeating-linear-gradient(90deg, #dcb88e 0 17px, #c99f73 17px 18px);
+			}
+			.f-tile {
+				--tex: conic-gradient(#f4f5f7 25%, #dfe3e8 0 50%, #f4f5f7 0 75%, #dfe3e8 0);
+				--tex-size: 22px 22px;
+			}
+			.f-carpet {
+				--tex: repeating-linear-gradient(45deg, #ddd5f2 0 6px, #d4cbee 6px 12px);
+			}
+			.f-stone {
+				--tex: conic-gradient(#ebe6dd 25%, #ddd6ca 0 50%, #ebe6dd 0 75%, #ddd6ca 0);
+				--tex-size: 32px 32px;
+			}
+			.f-grass {
+				--tex: radial-gradient(circle at 50% 50%, #f7a8c4 0 2px, transparent 2.5px), repeating-linear-gradient(60deg, #84c66e 0 10px, #7bbd65 10px 20px);
+				--tex-size: 26px 26px, auto;
+			}
+			.f-patio {
+				--tex: conic-gradient(#d9d3c7 25%, #c8c1b3 0 50%, #d9d3c7 0 75%, #c8c1b3 0);
+				--tex-size: 26px 26px;
+			}
+
+			.room-name {
+				position: absolute;
+				left: 10px;
+				bottom: 7px;
+				font-size: 12px;
+				font-weight: 800;
+				letter-spacing: 0.08em;
+				text-transform: uppercase;
+				color: rgba(40, 45, 70, 0.45);
+				transform: translateZ(0.4px);
+				pointer-events: none;
+				white-space: nowrap;
+			}
+
+			.night .room-name {
+				color: rgba(255, 255, 255, 0.45);
+			}
+
+			.smoke {
+				position: absolute;
+				inset: 0;
+				opacity: 0;
+				pointer-events: none;
+				background: radial-gradient(circle at 30% 40%, rgba(110, 110, 120, 0.75), transparent 45%),
+					radial-gradient(circle at 70% 60%, rgba(130, 130, 140, 0.7), transparent 50%);
+				transform: translateZ(4px);
+				transition: opacity 0.6s;
+			}
+
+			.room.smoky .smoke {
+				opacity: 1;
+				animation: smoke 2.4s ease-in-out infinite alternate;
+			}
+
+			.room.smoky .floor {
+				box-shadow: inset 0 0 0 3px #ff5a5a, inset 0 0 30px rgba(255, 60, 60, 0.4);
+			}
+
+			@keyframes smoke {
+				to {
+					transform: translateZ(4px) scale(1.06) translate(6px, -4px);
+					opacity: 0.75;
+				}
+			}
+
+			.wall {
+				position: absolute;
+				transform-origin: 0 100%;
+				transform-style: preserve-3d;
+				background: linear-gradient(180deg, var(--wall) 0%, var(--wall-side) 100%);
+				border-top: 3px solid var(--wall-cap);
+				transition: background 1s;
+			}
+
+			/* doors & windows live inside a wall */
+			.wdev {
+				position: absolute;
+				transform-style: preserve-3d;
 				cursor: pointer;
-				border: 2px solid transparent;
-				text-align: center;
-				position: relative;
 			}
 
-			.device:hover {
-				transform: translateY(-2px);
-				box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+			.wdev:hover,
+			.wdev.selected {
+				outline: 2px solid var(--accent);
+				outline-offset: 2px;
 			}
 
-			.device.active {
-				border-color: #4caf50;
-				background: linear-gradient(135deg, #e8f5e8, #ffffff);
+			.wdev.t-smart-window {
+				background: var(--sky);
+				border: 2px solid #fff;
+				box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.18);
 			}
 
-			.device-icon {
-				font-size: 24px;
-				margin-bottom: 6px;
+			.wdev .pane {
+				position: absolute;
+				top: 0;
+				bottom: 0;
+				width: 50%;
+				background: linear-gradient(135deg, rgba(225, 243, 255, 0.92), rgba(160, 205, 240, 0.7));
+				border: 1px solid #fff;
+				transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
 			}
 
-			.device-name {
-				font-weight: bold;
-				margin-bottom: 4px;
+			.wdev .pane.l {
+				left: 0;
+				transform-origin: 0 50%;
+				transform: rotateY(calc(var(--open, 0) * -75deg));
+			}
+
+			.wdev .pane.r {
+				right: 0;
+				transform-origin: 100% 50%;
+				transform: rotateY(calc(var(--open, 0) * 75deg));
+			}
+
+			.wdev.t-smart-door {
+				background: #3a2c22;
+			}
+
+			.wdev .leaf {
+				position: absolute;
+				inset: 0;
+				background: linear-gradient(90deg, #b07a4f, #cf9764);
+				border: 1px solid #7a5232;
+				transform-origin: 0 50%;
+				transform: rotateY(calc(var(--open, 0) * -80deg));
+				transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+			}
+
+			.wdev .knob {
+				position: absolute;
+				right: 3px;
+				top: 50%;
+				width: 3px;
+				height: 3px;
+				border-radius: 50%;
+				background: #f3d27a;
+			}
+
+			/* devices standing in the room: a point on the floor + an upright sprite facing the viewer */
+			.spot {
+				position: absolute;
+				width: 0;
+				height: 0;
+				transform-style: preserve-3d;
+				transform: translateZ(1.5px);
+			}
+
+			.fx {
+				position: absolute;
+				left: 0;
+				top: 0;
+				pointer-events: none;
+			}
+
+			.fx i {
+				position: absolute;
+				left: 0;
+				top: 0;
+				border-radius: 50%;
+				transform: translate(-50%, -50%);
+			}
+
+			.fx .base {
+				width: 30px;
+				height: 30px;
+				background: radial-gradient(rgba(0, 0, 0, 0.25), transparent 68%);
+			}
+
+			.fx .ring {
+				width: 40px;
+				height: 40px;
+				border: 2px solid var(--accent);
+				opacity: 0;
+				transition: opacity 0.3s;
+			}
+
+			.spot.selected .fx .ring {
+				opacity: 1;
+				animation: breathe 1.6s ease-in-out infinite;
+			}
+
+			@keyframes breathe {
+				50% {
+					width: 48px;
+					height: 48px;
+				}
+			}
+
+			.fx .pulse {
+				width: 14px;
+				height: 14px;
+				border: 2px solid var(--fxc, var(--accent));
+				opacity: 0;
+			}
+
+			.spot.fxon .fx .pulse {
+				animation: ripple 2.2s ease-out infinite;
+			}
+
+			.spot.fxon .fx .p2 {
+				animation-delay: 1.1s;
+			}
+
+			@keyframes ripple {
+				0% {
+					width: 14px;
+					height: 14px;
+					opacity: 0.9;
+				}
+				100% {
+					width: 100px;
+					height: 100px;
+					opacity: 0;
+				}
+			}
+
+			.fx .puddle {
+				width: 0;
+				height: 0;
+				background: radial-gradient(rgba(60, 140, 255, 0.75), rgba(60, 140, 255, 0.3) 60%, transparent 72%);
+				transition: width 1s, height 1s;
+			}
+
+			.spot.leaking .fx .puddle {
+				width: 80px;
+				height: 56px;
+			}
+
+			.fx .cone {
+				border-radius: 0;
+				width: 90px;
+				height: 80px;
+				transform: translate(-50%, 0);
+				clip-path: polygon(50% 0, 0 100%, 100% 100%);
+				background: linear-gradient(rgba(255, 80, 80, 0.4), transparent);
+				opacity: 0;
+				transition: opacity 0.4s;
+			}
+
+			.t-camera.on .fx .cone {
+				opacity: 1;
+			}
+
+			.fx .halo {
+				width: 0;
+				height: 0;
+				background: radial-gradient(rgba(255, 214, 110, 0.75), transparent 70%);
+				transition: width 0.8s, height 0.8s;
+			}
+
+			.t-garden-lights.on .fx .halo {
+				width: 140px;
+				height: 140px;
+			}
+
+			.bb {
+				position: absolute;
+				left: -50px;
+				bottom: 0;
+				width: 100px;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				transform-origin: 50% 100%;
+				transform: rotateZ(calc(-1 * var(--tz))) rotateX(calc(-1 * var(--tx)));
+				pointer-events: none;
+			}
+
+			.sprite {
+				pointer-events: auto;
+				cursor: pointer;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				transition: transform 0.2s;
+			}
+
+			.sprite:hover {
+				transform: translateY(-3px) scale(1.15);
+			}
+
+			.sprite .ico {
+				font-size: 26px;
+				line-height: 1.1;
+				filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.25));
+				transition: filter 0.4s;
+			}
+
+			.sprite .badge {
+				margin-bottom: 2px;
+				font-size: 10px;
+				font-weight: 700;
+				padding: 1px 6px;
+				border-radius: 8px;
+				background: rgba(255, 255, 255, 0.94);
+				color: var(--text);
+				box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+				white-space: nowrap;
+			}
+
+			.sprite .badge:empty {
+				display: none;
+			}
+
+			.t-motion-sensor .ico,
+			.t-smoke-detector .ico,
+			.t-water-leak-sensor .ico,
+			.t-temperature-sensor .ico,
+			.t-camera .ico {
+				font-size: 17px;
+			}
+
+			.spot.off .ico {
+				filter: grayscale(1) opacity(0.5) drop-shadow(0 3px 2px rgba(0, 0, 0, 0.2));
+			}
+
+			.t-light.on .ico,
+			.t-garden-lights.on .ico {
+				filter: drop-shadow(0 0 8px #ffd86b) drop-shadow(0 0 3px #fff2b0);
+			}
+
+			.t-tv.on .ico {
+				filter: drop-shadow(0 0 9px #5cc4ff);
+				animation: flicker 1.8s infinite;
+			}
+
+			.t-oven.on .ico {
+				filter: drop-shadow(0 0 9px #ff8a3d);
+			}
+
+			.t-smart-fridge.on .ico {
+				filter: drop-shadow(0 0 6px #8fd3ff);
+			}
+
+			.t-camera.on .badge {
+				background: #ff4d4d;
+				color: #fff;
+			}
+
+			.smoky .ico {
+				filter: drop-shadow(0 0 8px #ff3b3b);
+				animation: blink 0.6s infinite;
+			}
+
+			@keyframes flicker {
+				50% {
+					filter: drop-shadow(0 0 14px #8a7dff);
+				}
+			}
+
+			@keyframes blink {
+				50% {
+					opacity: 0.35;
+				}
+			}
+
+			.t-robot-vacuum.on {
+				animation: roam 16s linear infinite;
+			}
+
+			@keyframes roam {
+				0%,
+				100% {
+					transform: translateZ(1.5px) translate(0, 0);
+				}
+				25% {
+					transform: translateZ(1.5px) translate(var(--rw), 0);
+				}
+				50% {
+					transform: translateZ(1.5px) translate(var(--rw), var(--rh));
+				}
+				75% {
+					transform: translateZ(1.5px) translate(0, var(--rh));
+				}
+			}
+
+			.device-animation {
+				animation: deviceUpdate 0.6s ease;
+			}
+
+			@keyframes deviceUpdate {
+				50% {
+					transform: scale(1.3);
+				}
+			}
+
+			.rain {
+				position: absolute;
+				inset: -20px;
+				pointer-events: none;
+				opacity: 0;
+				transition: opacity 0.6s;
+				background-image: radial-gradient(1px 9px at 50% 50%, rgba(220, 235, 255, 0.9), transparent),
+					radial-gradient(1px 7px at 50% 50%, rgba(220, 235, 255, 0.7), transparent);
+				background-size: 37px 41px, 53px 29px;
+				transform: skewX(-12deg);
+				animation: rain 0.45s linear infinite;
+				z-index: 3;
+			}
+
+			.raining .rain {
+				opacity: 1;
+			}
+
+			@keyframes rain {
+				to {
+					background-position: 0 41px, 20px 58px;
+				}
+			}
+
+			.hud {
+				position: absolute;
+				top: 12px;
+				left: 14px;
+				right: 14px;
+				display: flex;
+				justify-content: space-between;
+				gap: 8px;
+				z-index: 4;
+				pointer-events: none;
+			}
+
+			.hud span {
+				background: rgba(255, 255, 255, 0.85);
+				backdrop-filter: blur(6px);
+				padding: 5px 12px;
+				border-radius: 20px;
+				font-size: 12px;
+				font-weight: 600;
+				box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+			}
+
+			.hud .hint {
+				font-weight: 400;
+				color: var(--muted);
+			}
+
+			.inspector {
+				border-top: 1px solid var(--line);
+				padding: 14px 18px;
+				min-height: 76px;
+			}
+
+			.inspector-empty {
+				color: var(--muted);
 				font-size: 13px;
+				padding-top: 12px;
+				text-align: center;
 			}
 
-			.device-status {
-				font-size: 11px;
-				color: #666;
+			.insp-head {
+				display: flex;
+				align-items: center;
+				gap: 12px;
 				margin-bottom: 8px;
+			}
+
+			.insp-ico {
+				font-size: 26px;
+				width: 46px;
+				height: 46px;
+				border-radius: 14px;
+				background: var(--accent-soft);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+			}
+
+			.insp-name {
+				font-weight: 700;
+				font-size: 15px;
+				text-transform: capitalize;
+			}
+
+			.insp-room {
+				color: var(--muted);
+				font-size: 12px;
+			}
+
+			.pill {
+				margin-left: auto;
+				font-size: 11px;
+				font-weight: 700;
+				padding: 3px 10px;
+				border-radius: 20px;
+				background: #f0f1f5;
+				color: var(--muted);
+			}
+
+			.pill.on {
+				background: #e3f8ea;
+				color: #23a55a;
+			}
+
+			.insp-close {
+				border: none;
+				background: none;
+				cursor: pointer;
+				color: var(--muted);
+				font-size: 16px;
+			}
+
+			.insp-status {
+				font-size: 12px;
+				color: var(--muted);
+				margin-bottom: 10px;
 			}
 
 			.device-controls {
 				display: flex;
-				justify-content: center;
-				gap: 4px;
+				gap: 6px;
 				flex-wrap: wrap;
 			}
 
-			.control-btn {
-				padding: 4px 8px;
-				border: 1px solid #ddd;
-				border-radius: 4px;
-				background: white;
+			.other-rooms {
+				padding: 0 18px 14px;
+			}
+
+			.other-rooms:empty {
+				display: none;
+			}
+
+			.chip {
+				border: 1px solid var(--line);
+				background: #f7f8fc;
+				border-radius: 20px;
+				padding: 5px 12px;
+				margin: 4px 4px 0 0;
 				cursor: pointer;
-				font-size: 10px;
-				transition: all 0.2s;
+				font-size: 12px;
+				color: var(--muted);
 			}
 
-			.control-btn:hover {
-				background: #667eea;
-				color: white;
+			.chip.on {
+				background: #e3f8ea;
+				color: #23a55a;
+				border-color: #bfe9cf;
 			}
 
-			.control-input {
-				width: 40px;
-				padding: 2px 4px;
-				border: 1px solid #ddd;
-				border-radius: 4px;
-				font-size: 10px;
-				text-align: center;
-			}
-
-			.meters-panel {
-				background: rgba(255, 255, 255, 0.95);
-				border-radius: 12px;
-				padding: 20px;
-				box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-			}
-
-			.meters-title {
-				font-size: 16px;
-				font-weight: bold;
-				margin-bottom: 15px;
-				color: #667eea;
-				text-align: center;
+			/* ===== side panels ===== */
+			.meters-grid {
+				display: grid;
+				grid-template-columns: repeat(3, 1fr);
+				gap: 8px;
 			}
 
 			.meter {
-				margin-bottom: 15px;
-				padding: 12px;
-				background: #f8f9fa;
-				border-radius: 8px;
 				text-align: center;
 			}
 
 			.meter-gauge {
-				width: 80px;
-				height: 80px;
+				width: 72px;
+				height: 72px;
 				border-radius: 50%;
-				background: conic-gradient(
-					#4caf50 0deg,
-					#4caf50 var(--gauge-value),
-					#e0e0e0 var(--gauge-value),
-					#e0e0e0 360deg
-				);
+				background: conic-gradient(var(--accent) 0deg, var(--accent) var(--gauge-value), #e8eaf3 var(--gauge-value), #e8eaf3 360deg);
 				display: flex;
 				align-items: center;
 				justify-content: center;
-				margin: 0 auto 8px;
+				margin: 0 auto 6px;
 				position: relative;
 			}
 
 			.meter-gauge::before {
 				content: '';
-				width: 60px;
-				height: 60px;
+				width: 56px;
+				height: 56px;
 				background: white;
 				border-radius: 50%;
 				position: absolute;
 			}
 
 			.meter-value {
-				font-size: 14px;
-				font-weight: bold;
+				font-size: 13px;
+				font-weight: 700;
 				z-index: 1;
 				position: relative;
 			}
 
 			.meter-name {
-				font-weight: bold;
-				margin-bottom: 4px;
+				font-weight: 600;
 				font-size: 12px;
+				text-transform: capitalize;
 			}
 
-			.alerts-panel {
-				margin-top: 15px;
-				padding: 15px;
-				background: rgba(255, 255, 255, 0.95);
-				border-radius: 12px;
-				box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+			.meter-unit {
+				font-size: 11px;
+				color: var(--muted);
 			}
 
 			.alert {
 				padding: 10px;
 				margin: 8px 0;
-				border-radius: 6px;
+				border-radius: 10px;
 				animation: pulse 1s infinite;
 				font-size: 12px;
 			}
@@ -305,6 +927,13 @@
 				color: white;
 			}
 
+			.empty-note {
+				text-align: center;
+				color: var(--muted);
+				font-size: 12px;
+				padding: 6px;
+			}
+
 			.env-row {
 				display: flex;
 				align-items: center;
@@ -317,6 +946,7 @@
 			.env-row input[type='range'] {
 				flex: 1;
 				min-width: 0;
+				accent-color: var(--accent);
 			}
 
 			.env-row .env-label {
@@ -331,21 +961,15 @@
 				font-weight: bold;
 			}
 
-			.control-btn.selected {
-				background: #667eea;
-				color: white;
-				border-color: #667eea;
-			}
-
 			.scenario-row {
 				display: flex;
 				align-items: center;
 				justify-content: space-between;
 				gap: 8px;
-				padding: 6px 8px;
+				padding: 7px 10px;
 				margin-bottom: 4px;
-				background: #f8f9fa;
-				border-radius: 6px;
+				background: #f7f8fc;
+				border-radius: 10px;
 				font-size: 12px;
 			}
 
@@ -368,33 +992,26 @@
 			}
 
 			.event-log {
-				position: fixed;
-				bottom: 15px;
-				right: 15px;
-				width: 280px;
-				max-height: 180px;
-				background: rgba(0, 0, 0, 0.9);
-				color: white;
-				border-radius: 8px;
-				padding: 12px;
+				max-height: 190px;
 				overflow-y: auto;
 				font-size: 11px;
-				z-index: 100;
+				font-family: Consolas, monospace;
 			}
 
 			.event {
 				padding: 4px 0;
-				border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+				border-bottom: 1px solid var(--line);
 				opacity: 0;
 				animation: fadeIn 0.5s ease forwards;
+				color: var(--muted);
 			}
 
 			.event.server-change {
-				color: #4caf50;
+				color: #23a55a;
 			}
 
 			.event.local-change {
-				color: #2196f3;
+				color: var(--accent);
 			}
 
 			@keyframes fadeIn {
@@ -403,35 +1020,9 @@
 				}
 			}
 
-			.device-animation {
-				animation: deviceUpdate 0.6s ease;
-			}
-
-			@keyframes deviceUpdate {
-				0% {
-					transform: scale(1);
-				}
-				50% {
-					transform: scale(1.05);
-					box-shadow: 0 0 15px #4caf50;
-				}
-				100% {
-					transform: scale(1);
-				}
-			}
-
-			@media (max-width: 768px) {
+			@media (max-width: 1000px) {
 				.dashboard {
 					grid-template-columns: 1fr;
-				}
-
-				.devices-grid {
-					grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-				}
-
-				.event-log {
-					width: 250px;
-					max-height: 150px;
 				}
 			}
 		</style>
@@ -440,6 +1031,7 @@
 		<div class="login-screen" id="loginScreen">
 			<div class="login-card">
 				<h2>🏠 Smart Home</h2>
+				<p>House simulator – log in with your dashboard user</p>
 				<div class="login-form">
 					<input type="email" id="email" placeholder="Email" value="user@example.com" />
 					<input type="password" id="password" placeholder="Password" value="user@example.com" />
@@ -449,32 +1041,29 @@
 		</div>
 
 		<div class="main-container" id="mainContainer">
-			<div class="header">
-				<h1>🏠 Smart Home Control</h1>
+			<div class="topbar">
+				<h1>🏠 Smart Home <small>house simulator</small></h1>
 				<div class="status-bar">
-					<div class="status-item">
-						<div>📡 Connection</div>
-						<div id="connectionStatus">Connecting...</div>
-					</div>
-					<div class="status-item">
-						<div>🔌 Active Devices</div>
-						<div id="activeDevices">0</div>
-					</div>
-					<div class="status-item">
-						<div>🕐 Last Update</div>
-						<div id="lastUpdate">--:--</div>
-					</div>
+					<div class="status-item">📡 <b id="connectionStatus">Connecting...</b></div>
+					<div class="status-item">🔌 Active <b id="activeDevices">0</b></div>
+					<div class="status-item">🕐 <b id="lastUpdate">--:--</b></div>
 				</div>
 			</div>
 
 			<div class="dashboard">
-				<div class="house-layout">
-					<div id="roomsContainer"></div>
+				<div class="house-card" id="houseCard">
+					<div class="viewport" id="viewport">
+						<div class="hud"><span id="hudWeather">--</span><span class="hint">Click a door, window or device to switch it</span></div>
+						<div class="scene" id="scene"></div>
+						<div class="rain"></div>
+					</div>
+					<div class="inspector" id="inspector"></div>
+					<div class="other-rooms" id="otherRooms"></div>
 				</div>
 
-				<div>
-					<div class="meters-panel" style="margin-bottom: 15px">
-						<div class="meters-title">🌍 Environment</div>
+				<div class="side">
+					<div class="panel">
+						<div class="panel-title">🌍 Environment</div>
 						<div class="env-row">
 							<span class="env-label">Weather</span>
 							<span>
@@ -506,13 +1095,13 @@
 						</div>
 						<div class="env-row">
 							<span class="env-label">☀️ Sun</span>
-							<span id="envSunTimes" style="flex: 1; color: #666">--</span>
+							<span id="envSunTimes" style="flex: 1; color: var(--muted)">--</span>
 							<span>
 								<button class="control-btn" id="envDay" onclick="setEnv('night', false)">Day</button>
 								<button class="control-btn" id="envNight" onclick="setEnv('night', true)">Night</button>
 							</span>
 						</div>
-						<div class="env-row" style="margin-bottom: 0">
+						<div class="env-row">
 							<span class="env-label">👥 At home</span>
 							<span>
 								<button class="control-btn" onclick="setPeople(-1)">−</button>
@@ -524,43 +1113,43 @@
 						<div class="env-row" style="margin-bottom: 0">
 							<span class="env-label">🏃 Motion</span>
 							<span>
-								<select id="envMotionRoom" style="font-size: 11px; padding: 2px 4px; border: 1px solid #ddd; border-radius: 4px"></select>
+								<select id="envMotionRoom" style="font-size: 12px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 8px"></select>
 								<button class="control-btn" onclick="senseMotion(document.getElementById('envMotionRoom').value)">Motion!</button>
 							</span>
 						</div>
 					</div>
 
-					<div class="meters-panel" style="margin-bottom: 15px">
-						<div class="meters-title">⚡ Scenarios</div>
+					<div class="panel">
+						<div class="panel-title">⚡ Scenarios</div>
 						<div id="scenariosContainer">
-							<div style="text-align: center; color: #666; font-size: 12px">No scenarios</div>
+							<div class="empty-note">No scenarios</div>
 						</div>
 					</div>
 
-					<div class="meters-panel">
-						<div class="meters-title">Meters</div>
-						<div id="metersContainer"></div>
+					<div class="panel">
+						<div class="panel-title">📊 Meters</div>
+						<div id="metersContainer" class="meters-grid"></div>
 					</div>
 
-					<div class="alerts-panel">
-						<div class="meters-title">Alerts</div>
+					<div class="panel">
+						<div class="panel-title">🚨 Alerts</div>
 						<div id="alertsContainer">
-							<div style="text-align: center; color: #666; padding: 15px; font-size: 12px">🔒 System Secure</div>
+							<div class="empty-note">🔒 System Secure</div>
 						</div>
 					</div>
 
-					<div class="alerts-panel">
-						<div class="meters-title">📹 Camera</div>
-						<video id="cameraPreview" autoplay muted playsinline style="width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; background: #222"></video>
-						<div id="cameraViewers" style="text-align: center; color: #666; font-size: 12px; margin-top: 6px">Not streaming</div>
+					<div class="panel">
+						<div class="panel-title">📹 Camera</div>
+						<video id="cameraPreview" autoplay muted playsinline style="width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 12px; background: #222"></video>
+						<div id="cameraViewers" class="empty-note">Not streaming</div>
+					</div>
+
+					<div class="panel">
+						<div class="panel-title">📋 Event Log</div>
+						<div class="event-log" id="eventsContainer"></div>
 					</div>
 				</div>
 			</div>
-		</div>
-
-		<div class="event-log" id="eventLog">
-			<div style="font-weight: bold; margin-bottom: 8px">📋 Event Log</div>
-			<div id="eventsContainer"></div>
 		</div>
 
 		<script>
@@ -650,6 +1239,8 @@
 						houseCoordinates = data.coordinates || houseCoordinates
 						document.getElementById('loginScreen').style.display = 'none'
 						document.getElementById('mainContainer').style.display = 'block'
+						fitScene()
+						renderDevices()
 						initializeSignalR()
 					})
 					.catch((error) => {
@@ -776,42 +1367,310 @@
 				if (source === 'server') evaluateScenarios()
 			}
 
-			function renderDevices() {
-				const container = document.getElementById('roomsContainer')
-				const roomsMap = {}
+			// ===== 3D house view =====
+			// The scene is a 560x420 floor plan tilted with CSS 3D. Walls stand up from the room edges,
+			// doors & windows sit inside a wall, every other device is a "spot" on the floor with an
+			// upright sprite (billboard) that faces the viewer.
+			const HOUSE = { x: 20, y: 20, w: 380, h: 310 }
+			const WALL_H = 30
+			const LOW_WALL_H = 9 // the walls closest to the viewer are cut down so we can see inside
+			const ROOM_LAYOUT = {
+				'living room': { x: 20, y: 20, w: 210, h: 170, floor: 'wood', window: 'top', door: 'top' },
+				kitchen: { x: 230, y: 20, w: 170, h: 170, floor: 'tile', window: 'top', door: 'left' },
+				entrance: { x: 20, y: 190, w: 150, h: 140, floor: 'stone', window: 'left', door: 'top' },
+				bedroom: { x: 170, y: 190, w: 230, h: 140, floor: 'carpet', window: 'right', door: 'left' },
+				garden: { x: 420, y: 20, w: 125, h: 215, floor: 'grass', outside: true },
+				outdoor: { x: 420, y: 250, w: 125, h: 150, floor: 'patio', outside: true }
+			}
+			const SLOTS = [[0.27, 0.32], [0.73, 0.32], [0.27, 0.72], [0.73, 0.72], [0.5, 0.8], [0.5, 0.22], [0.12, 0.5], [0.88, 0.5], [0.33, 0.52], [0.67, 0.52]]
+			const LIGHT_TYPES = ['light', 'garden lights']
+			const FX_COLORS = { 'air conditioner': '#5ec8ff', stereo: '#b07cff', sprinkler: '#4fb3ff', 'motion sensor': '#ff9f43', 'alarm system': '#ff4d4d' }
+			const AC_COLORS = { cool: '#5ec8ff', warm: '#ff9a5e', auto: '#a58cff', fan: '#b9c6d6' }
+			const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-')
+			const deviceEls = new Map() // id -> { el, key, kind }
+			let selectedDeviceId = null
 
-				devices.forEach((device) => {
-					if (!roomsMap[device.room]) roomsMap[device.room] = []
-					roomsMap[device.room].push(device)
-				})
+			function buildScene() {
+				const edge = (x, y, len, angle) =>
+					`<div class="ground-edge" style="left:${x}px;top:${y}px;width:${len}px;transform:rotateZ(${angle}deg) rotateX(-90deg)"></div>`
+				let html = `<div class="ground"></div>${edge(0, 420, 560, 0)}${edge(0, 0, 420, 90)}
+					<div class="plinth" style="left:${HOUSE.x - 6}px;top:${HOUSE.y - 6}px;width:${HOUSE.w + 12}px;height:${HOUSE.h + 12}px"></div>
+					<div class="path" style="left:70px;top:338px;width:44px;height:82px"></div>`
+				for (const [room, L] of Object.entries(ROOM_LAYOUT)) {
+					html += `<div class="room ${L.outside ? 'outside' : ''}" id="room-${slug(room)}" style="left:${L.x}px;top:${L.y}px;width:${L.w}px;height:${L.h}px">
+						<div class="floor f-${L.floor}"></div>
+						<div class="room-name">${room}</div>
+						<div class="smoke"></div>
+						${L.outside ? '' : roomWalls(room, L)}
+					</div>`
+				}
+				for (const [icon, x, y] of [['🌳', 230, 392], ['🌳', 345, 375], ['🌲', 10, 360]]) {
+					html += `<div class="spot" style="left:${x}px;top:${y}px"><div class="fx"><i class="base"></i></div><div class="bb"><div class="sprite" style="pointer-events:none"><span class="ico" style="font-size:34px">${icon}</span></div></div></div>`
+				}
+				document.getElementById('scene').innerHTML = html
+				deviceEls.clear()
+			}
 
-				container.innerHTML = Object.keys(roomsMap)
+			// each room draws its top & left walls, plus right/bottom when they are the house's outer walls
+			function roomWalls(room, L) {
+				const atLeft = L.x === HOUSE.x
+				const walls = [
+					['top', 0, 0, L.w, 0, WALL_H],
+					['left', 0, 0, L.h, 90, atLeft ? LOW_WALL_H : WALL_H]
+				]
+				if (L.x + L.w === HOUSE.x + HOUSE.w) walls.push(['right', L.w, 0, L.h, 90, WALL_H])
+				if (L.y + L.h === HOUSE.y + HOUSE.h) walls.push(['bottom', 0, L.h, L.w, 0, LOW_WALL_H])
+				return walls
 					.map(
-						(room) => `
-                <div class="room">
-                    <div class="room-title">${roomIcons[room] || '🏠'} ${room}</div>
-                    <div class="devices-grid">
-                        ${roomsMap[room]
-													.map(
-														(device) => `
-                            <div class="device ${device.isOn ? 'active' : ''}" id="device-${device.id}">
-                                <div class="device-icon">${deviceIcons[device.name] || '⚡'}</div>
-                                <div class="device-name">${device.name}</div>
-                                <div class="device-status">
-                                    ${device.isOn ? '🟢 ON' : '🔴 OFF'}
-                                    ${formatDeviceStatus(device)}
-                                </div>
-                                ${renderDeviceControls(device)}
-                            </div>
-                        `
-													)
-													.join('')}
-                    </div>
-                </div>
-            `
+						([side, x, y, len, angle, h]) =>
+							`<div class="wall" id="wall-${slug(room)}-${side}" data-len="${len}" data-h="${h}"
+								style="left:${x}px;top:${y - h}px;width:${len}px;height:${h}px;transform:rotateZ(${angle}deg) rotateX(-90deg)"></div>`
 					)
 					.join('')
 			}
+
+			// where every device goes: { kind: 'wall', host, frac } or { kind: 'spot', host, x, y }
+			function placeDevices() {
+				const plan = new Map()
+				const byRoom = {}
+				devices.forEach((d) => (byRoom[d.room] ||= []).push(d))
+				for (const [room, list] of Object.entries(byRoom)) {
+					const L = ROOM_LAYOUT[room]
+					if (!L) continue
+					const onWall = {}
+					let slot = 0
+					let centerTaken = false
+					for (const d of list) {
+						const side = !L.outside && (d.name === 'smart window' ? L.window : d.name === 'smart door' ? L.door : null)
+						if (side) {
+							;(onWall[side] ||= []).push(d)
+							continue
+						}
+						let fx, fy
+						if (d.name === 'light' && !centerTaken) {
+							;[fx, fy] = [0.5, 0.5]
+							centerTaken = true
+						} else if (d.name === 'robot vacuum') [fx, fy] = [0.12, 0.55]
+						else [fx, fy] = SLOTS[slot++ % SLOTS.length]
+						plan.set(d.id, { kind: 'spot', host: `room-${slug(room)}`, x: Math.round(fx * L.w), y: Math.round(fy * L.h), rw: Math.round(L.w * 0.5), rh: Math.round(L.h * 0.3) })
+					}
+					for (const [side, items] of Object.entries(onWall)) {
+						items.forEach((d, i) => plan.set(d.id, { kind: 'wall', host: `wall-${slug(room)}-${side}`, frac: (i + 1) / (items.length + 1) }))
+					}
+				}
+				for (const [id, p] of plan) p.key = JSON.stringify(p) + devices.find((d) => d.id === id).name
+				return plan
+			}
+
+			function createDeviceEl(d, p) {
+				const host = document.getElementById(p.host)
+				const el = document.createElement('div')
+				el.dataset.device = d.id
+				el.title = `${d.name} · ${d.room}`
+				if (p.kind === 'wall') {
+					const len = +host.dataset.len
+					const h = +host.dataset.h
+					const tall = h >= 20
+					const isDoor = d.name === 'smart door'
+					const w = isDoor ? 22 : 42
+					const height = isDoor ? h - (tall ? 3 : 1) : tall ? 15 : h - 3
+					el.id = `device-${d.id}`
+					el.dataset.base = `wdev t-${slug(d.name)}`
+					el.style.cssText = `left:${Math.round(p.frac * len - w / 2)}px;bottom:${isDoor || !tall ? 1 : 7}px;width:${w}px;height:${height}px`
+					el.innerHTML = isDoor ? '<div class="leaf"><i class="knob"></i></div>' : '<div class="pane l"></div><div class="pane r"></div>'
+				} else {
+					el.dataset.base = `spot t-${slug(d.name)}`
+					el.style.cssText = `left:${p.x}px;top:${p.y}px;--rw:${p.rw}px;--rh:${p.rh}px;--fxc:${FX_COLORS[d.name] || 'var(--accent)'}`
+					el.innerHTML = `<div class="fx"><i class="base"></i><i class="halo"></i><i class="puddle"></i><i class="cone"></i><i class="pulse"></i><i class="pulse p2"></i><i class="ring"></i></div>
+						<div class="bb"><div class="sprite" id="device-${d.id}"><span class="badge"></span><span class="ico"></span></div></div>`
+				}
+				host.appendChild(el)
+				deviceEls.set(d.id, { el, key: p.key, kind: p.kind })
+			}
+
+			function deviceBadge(d) {
+				const s = d.status || {}
+				switch (d.name) {
+					case 'air conditioner':
+						return d.isOn ? `${s.tmp}° ${s.mode || ''}` : ''
+					case 'tv':
+						return d.isOn ? `ch ${s.channel}` : ''
+					case 'temperature sensor':
+						return `${s.tmp}° · ${s.humidity}%`
+					case 'smart fridge':
+						return `${s.tmp}°`
+					case 'oven':
+						return d.isOn ? `${s.tmp}°` : ''
+					case 'alarm system':
+						return s.armed === 'true' ? '🔒 armed' : '🔓'
+					case 'camera':
+						return d.isOn ? '● live' : ''
+					case 'light':
+						return d.isOn ? `${s.power}% · ${s.tmp}K` : ''
+					default:
+						return ''
+				}
+			}
+
+			function applyDevice(d) {
+				const { el, kind } = deviceEls.get(d.id)
+				const s = d.status || {}
+				const cls = [el.dataset.base, d.isOn ? 'on' : 'off']
+				if (d.id === selectedDeviceId) cls.push('selected')
+				if (s.leak === 'true') cls.push('leaking')
+				if (parseInt(s.level) > 0) cls.push('smoky')
+				const effect =
+					(d.isOn && ['air conditioner', 'stereo', 'sprinkler'].includes(d.name)) ||
+					s.motion === 'true' ||
+					(d.name === 'alarm system' && d.isOn && s.armed === 'true')
+				if (effect) cls.push('fxon')
+				el.className = cls.join(' ')
+				if (kind === 'wall') {
+					const pct = parseInt(s.percents)
+					el.style.setProperty('--open', d.isOn ? Math.max(0.5, pct ? pct / 100 : 1) : 0)
+					return
+				}
+				if (d.name === 'air conditioner') el.style.setProperty('--fxc', AC_COLORS[s.mode] || AC_COLORS.cool)
+				el.querySelector('.ico').textContent = d.name === 'motion sensor' ? (s.motion === 'true' ? '🏃' : '📡') : deviceIcons[d.name] || '⚡'
+				el.querySelector('.badge').textContent = deviceBadge(d)
+			}
+
+			// light color: warm (2000K) -> neutral (4000K) -> cool (6500K)
+			function kelvinToRgb(k) {
+				const stops = [[2000, [255, 150, 70]], [3000, [255, 196, 120]], [4000, [255, 236, 205]], [5000, [235, 240, 255]], [6500, [170, 205, 255]]]
+				k = Math.max(2000, Math.min(6500, k))
+				for (let i = 1; i < stops.length; i++) {
+					const [k1, c1] = stops[i]
+					const [k0, c0] = stops[i - 1]
+					if (k <= k1) {
+						const t = (k - k0) / (k1 - k0)
+						return c0.map((v, j) => Math.round(v + (c1[j] - v) * t))
+					}
+				}
+			}
+
+			const average = (list) => list.reduce((a, b) => a + b, 0) / list.length
+
+			// room light & darkness: lights color the floor, rooms without light get dark at night
+			function updateRoomEffects() {
+				const night = world().night
+				for (const [room, L] of Object.entries(ROOM_LAYOUT)) {
+					const el = document.getElementById(`room-${slug(room)}`)
+					if (!el) continue
+					const here = devices.filter((d) => d.room === room)
+					const lamps = here.filter((d) => LIGHT_TYPES.includes(d.name))
+					const lit = lamps.filter((d) => d.isOn)
+					let glow = 'rgba(255, 255, 255, 0)'
+					let shade
+					if (lit.length) {
+						const p = average(lit.map((d) => (parseInt(d.status?.power ?? d.status?.brightness) || 100) / 100))
+						const [r, g, b] = kelvinToRgb(average(lit.map((d) => parseInt(d.status?.tmp) || 3000)))
+						glow = `rgba(${r}, ${g}, ${b}, ${(0.35 + 0.55 * p).toFixed(2)})`
+						shade = night ? 0.5 * (1 - p) : 0
+					} else {
+						shade = night ? (L.outside ? 0.45 : 0.62) : lamps.length && !L.outside ? 0.12 : 0
+					}
+					el.style.setProperty('--glow', glow)
+					el.style.setProperty('--shade', shade)
+					el.classList.toggle('smoky', here.some((d) => d.name === 'smoke detector' && parseInt(d.status?.level) > 0))
+				}
+			}
+
+			function updateSceneEnvironment() {
+				const w = world()
+				const card = document.getElementById('houseCard')
+				card.classList.toggle('night', !!w.night)
+				card.classList.toggle('raining', !!w.raining)
+				const temp = w.temp == null ? '' : ` · ${Math.round(w.temp)}°C`
+				document.getElementById('hudWeather').textContent =
+					`${w.night ? '🌙 Night' : '☀️ Day'}${temp}${w.raining ? ' · 🌧️ Rain' : ''} · 👥 ${w.people} at home`
+				updateRoomEffects()
+			}
+
+			function fitScene() {
+				const viewport = document.getElementById('viewport')
+				if (!viewport.clientWidth) return
+				const s = Math.min(1.3, viewport.clientWidth / 720)
+				document.getElementById('scene').style.setProperty('--s', s.toFixed(3))
+				viewport.style.height = `${Math.round(Math.max(300, 495 * s))}px`
+			}
+
+			function renderDevices() {
+				if (!document.getElementById('scene').childElementCount) buildScene()
+				const plan = placeDevices()
+				for (const [id, entry] of deviceEls) {
+					if (plan.get(id)?.key !== entry.key) {
+						entry.el.remove()
+						deviceEls.delete(id)
+					}
+				}
+				for (const d of devices) {
+					const p = plan.get(d.id)
+					if (!p) continue
+					if (!deviceEls.has(d.id)) createDeviceEl(d, p)
+					applyDevice(d)
+				}
+				if (selectedDeviceId && !devices.some((d) => d.id === selectedDeviceId)) selectedDeviceId = null
+				updateSceneEnvironment()
+				renderInspector()
+				renderOtherRooms()
+			}
+
+			// devices in rooms the floor plan doesn't know
+			function renderOtherRooms() {
+				const unknown = devices.filter((d) => !ROOM_LAYOUT[d.room])
+				document.getElementById('otherRooms').innerHTML = unknown
+					.map(
+						(d) =>
+							`<button class="chip ${d.isOn ? 'on' : ''}" data-device="${d.id}" id="device-${d.id}">${deviceIcons[d.name] || '⚡'} ${escapeHtml(d.name)} · ${escapeHtml(d.room)}</button>`
+					)
+					.join('')
+			}
+
+			function renderInspector() {
+				const box = document.getElementById('inspector')
+				const d = devices.find((x) => x.id === selectedDeviceId)
+				if (!d) {
+					box.innerHTML = '<div class="inspector-empty">👆 Click any device in the house to switch it – its controls will show up here</div>'
+					return
+				}
+				box.innerHTML = `
+					<div class="insp-head">
+						<span class="insp-ico">${deviceIcons[d.name] || '⚡'}</span>
+						<div>
+							<div class="insp-name">${escapeHtml(d.name)}</div>
+							<div class="insp-room">${roomIcons[d.room] || '🏠'} ${escapeHtml(d.room)}</div>
+						</div>
+						<span class="pill ${d.isOn ? 'on' : ''}">${d.isOn ? 'ON' : 'OFF'}</span>
+						<button class="insp-close" onclick="selectDevice(null)" title="Close">✕</button>
+					</div>
+					<div class="insp-status">${formatDeviceStatus(d).replace('<br>', '') || '&nbsp;'}</div>
+					${renderDeviceControls(d)}`
+			}
+
+			function selectDevice(id) {
+				selectedDeviceId = id
+				renderDevices()
+			}
+
+			// a click on the house: sensors simulate what they sense, everything else switches on/off
+			function handleDeviceClick(id) {
+				const d = devices.find((x) => x.id === id)
+				if (!d) return
+				selectedDeviceId = id
+				const s = d.status || {}
+				if (d.name === 'motion sensor') senseMotion(id)
+				else if (d.name === 'water leak sensor') setSensor(id, 'leak', String(s.leak !== 'true'))
+				else if (d.name === 'smoke detector') setSensor(id, 'level', parseInt(s.level) > 0 ? '0' : '80')
+				else if (d.name === 'temperature sensor') renderDevices()
+				else toggleDevice(id)
+			}
+
+			document.getElementById('houseCard').addEventListener('click', (e) => {
+				const target = e.target.closest('[data-device]')
+				if (target) handleDeviceClick(target.dataset.device)
+			})
+			window.addEventListener('resize', fitScene)
 
 			function formatDeviceStatus(device) {
 				if (!device.status) return ''
@@ -945,7 +1804,7 @@
                             <div class="meter-value">${meter.value}</div>
                         </div>
                         <div class="meter-name">${meter.name}</div>
-                        <div>${meter.unit}</div>
+                        <div class="meter-unit">${meter.unit}</div>
                     </div>
                 `
 					})
@@ -1222,6 +2081,7 @@
 				document.getElementById('envSunTimes').textContent = `${clock(w.sunrise)} – ${clock(w.sunset)}`
 				document.getElementById('envPeople').textContent = w.people
 				document.getElementById('envNobody').textContent = w.people === 0 ? "Someone's back" : 'Nobody home'
+				updateSceneEnvironment()
 
 				// motion rooms = rooms that have a motion sensor; keep the user's choice when the list is rebuilt
 				const motionSelect = document.getElementById('envMotionRoom')
