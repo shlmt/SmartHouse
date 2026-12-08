@@ -42,3 +42,8 @@
 
   
 ![image](https://github.com/user-attachments/assets/4c250e08-2c92-4219-be0d-817399c818b5)
+<img width="1600" alt="chat_end" src="https://github.com/user-attachments/assets/6957c6ef-8594-4f23-9319-ab46c43eb698" />
+<img width="1600" alt="sc_37" src="https://github.com/user-attachments/assets/320d719d-92a0-4b75-b5e3-b382b48b7b92" />
+<img width="1600" alt="scen_f" src="https://github.com/user-attachments/assets/46e29407-b4cc-453b-a396-cc447fc56e17" />
+
+<img width="1600" alt="h2" src="https://github.com/user-attachments/assets/7c22b539-25a7-40c0-a39d-709afa3a5d2d" />
